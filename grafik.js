@@ -603,13 +603,13 @@ function alive(S,dt,still){if(!still)lifeT+=dt;const t=lifeT,q=(v,n)=>Math.sign(
   M4.compose(PV.set(x-dx*b+dz*b*s*.8,40+f*5+Math.sin(t+i)*1.2,z-dz*b-dx*b*s*.8),Q.setFromAxisAngle(UP,Math.atan2(dx,dz)),ONE.set(1,.25+Math.sin(t*(6+f)+i*1.3)*1.2,1));birdM.setMatrixAt(i,M4)}birdM.instanceMatrix.needsUpdate=true}
 
 /* ---------- kamera ---------- */
-let inset=0,vw=1,vh=1,flip=false,dist=1000,pitch=1,base=[CX,CY],zoom=1,pan=[0,0],pr=2;const V=new T.Vector3(),F=new T.Vector3();
+let inset=0,insB=0,vw=1,vh=1,flip=false,dist=1000,pitch=1,base=[CX,CY],zoom=1,pan=[0,0],pr=2;const V=new T.Vector3(),F=new T.Vector3();
 const fwd=()=>flip?[-1,0]:[0,-1];/* ekranın yukarısı */
 function aim(z=zoom,px=pan[0],pz=pan[1],d=dist){const p=pitch-(z>1?.20*Math.min(1,(z-1)/2)+.12*ss(6,14,z):0),[ux,uz]=fwd(),D=d/z,tx=base[0]+px,tz=base[1]+pz;F.set(tx,3,tz);
  cam.position.set(tx-ux*Math.cos(p)*D,3+Math.sin(p)*D,tz-uz*Math.cos(p)*D);cam.up.set(0,1,0);cam.lookAt(F);cam.near=D*.35;cam.far=D*3+400;cam.updateProjectionMatrix();cam.updateMatrixWorld();uCam.value.copy(cam.position)}
 function fit(){cam.aspect=vw/vh;const w=flip?1770:1142,h=flip?1142:1770;pitch=Math.asin(cl((w*vh/vw)/h*.98,.76,.9));base=[CX,CY];const pt=[];for(let i=0;i<40;i++){const a=i/40*TAU,q=(v,n)=>Math.sign(v)*Math.pow(Math.abs(v),n);pt.push([CX+524*q(Math.cos(a),.62),CY+837*q(Math.sin(a),.62)])}
  const ext=()=>{let a=9,b=-9,c=9,d=-9;for(const q of pt){V.set(q[0],2,q[1]).project(cam);a=Math.min(a,V.x);b=Math.max(b,V.x);c=Math.min(c,V.y);d=Math.max(d,V.y)}return[a,b,c,d]};
- let lo=500,hi=12000;for(let i=0;i<22;i++){dist=(lo+hi)/2;let e;for(let k=0;k<4;k++){aim(1,0,0);e=ext();const u=fwd(),m=((e[2]+e[3])/2+inset/vh)*dist*Math.tan(cam.fov*Math.PI/360)/Math.sin(pitch);base[0]+=u[0]*m;base[1]+=u[1]*m}aim(1,0,0);e=ext();if(e[0]<-.985||e[1]>.985||e[2]<-.97||e[3]>.97-2*inset/vh)lo=dist;else hi=dist}dist=hi;clampPan()}
+ let lo=500,hi=12000;for(let i=0;i<22;i++){dist=(lo+hi)/2;let e;for(let k=0;k<4;k++){aim(1,0,0);e=ext();const u=fwd(),m=((e[2]+e[3])/2+(inset-insB)/vh)*dist*Math.tan(cam.fov*Math.PI/360)/Math.sin(pitch);base[0]+=u[0]*m;base[1]+=u[1]*m}aim(1,0,0);e=ext();if(e[0]<-.985||e[1]>.985||e[2]<-.98+2*insB/vh||e[3]>.97-2*inset/vh)lo=dist;else hi=dist}dist=hi;clampPan()}
 function clampPan(){zoom=cl(zoom,1,19);const k=1-1/zoom;pan[0]=cl(pan[0],-541*k,541*k);pan[1]=cl(pan[1],-841*k,841*k);aim()}
 let tgt=null,vel=[0,0],vT=0;/* tgt: uçulacak yer, vel: parmak kalkınca süren kayma */
 function glide(dt){if(tgt){const k=1-Math.exp(-dt*6.5);zoom=mix(zoom,tgt[2],k);pan[0]=mix(pan[0],tgt[0],k);pan[1]=mix(pan[1],tgt[1],k);if(Math.hypot(pan[0]-tgt[0],pan[1]-tgt[1])<1.5&&Math.abs(zoom-tgt[2])<.02||(tgt[3]-=dt)<0)tgt=null;clampPan()}
@@ -697,7 +697,7 @@ try{q=Math.min(3,+localStorage.getItem(Vk)||0);if(q)setQ()}catch{}
 return{
  get kalite(){return q},setMap(o){ctx={...ctx,...o};land();plant();bridge();ps.length=0;shots=[];corpses=[];nukes=[];st.clear();clearDefs()},
  refresh(S){ctx.S=S;cities();territory();warm=[];const L=S.p.filter(p=>!p.out).map(p=>p.age),W0=new Set([...L,...L.map(a=>Math.min(4,a+1))]);for(const g of W0)for(let t=0;t<5;t++)for(const l of[1,0])if(!kinds[t+'_'+g+l])warm.push([t,g,l])},
- resize(w,h,top=0){inset=top;vw=w;vh=h;flip=w>h*1.05;R.setPixelRatio(Math.min(pr,devicePixelRatio||1));R.setSize(w,h,false);fit()},
+ resize(w,h,top=0,bot=0){inset=top;insB=bot;vw=w;vh=h;flip=w>h*1.05;R.setPixelRatio(Math.min(pr,devicePixelRatio||1));R.setSize(w,h,false);fit()},
  render(...a){if(!lost)render(...a)},pick,project,scaleAt,icons,
  get zoom(){return zoom},
  /* ekrandaki bir noktayı sabit tutarak yakınlaş, sonra kaydır */

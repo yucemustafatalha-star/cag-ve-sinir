@@ -23,7 +23,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html` veya `grafik.js` değiştirilir.
-2. Sürüm numarası üç yerde birden artırılır (7 yerine 8): `sw.js` içinde `cag-ve-sinir-v7`, `sw.js` ve `index.html` içinde `grafik.js?v=7`, `index.html` içinde `const VER=7`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası üç yerde birden artırılır (8 yerine 9): `sw.js` içinde `cag-ve-sinir-v8`, `sw.js` ve `index.html` içinde `grafik.js?v=8`, `index.html` içinde `const VER=8`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -109,3 +109,13 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - Müttefikten altın isteme
 - Dünya harikaları ile ikinci bir kazanma yolu
 - GitHub hesabını Claude'a bağlayıp güncellemeleri doğrudan yükletmek
+
+## Ekran düzeni (sürüm 8)
+
+Kural: menü hep ekranda durur, boyu değişmez ve haritayı kaplamaz. Açılıp kapanan menü yapma.
+
+- Harita (`#stage`) bütün ekranı kaplar. Üst satır, ülke şeridi, haberler ve menü onun üstünde durur. `G.resize(w,h,üst,alt)` uzaklaştırınca haritayı bu şeritlerin arasına sığdırır.
+- Menü (`#panel`) iki sıradır: üstte seçili sekmenin düğmeleri, altta (`#menu`) Asker, Bina, Savunma sekmeleri ile Çağ atla, Diplomasi, Ordu. Ordu seçilince `#ordu` aynı yükseklikte bunların yerine geçer.
+- `--ph` menünün yüksekliğidir. Küçük harita, bilgi yazısı ve teklif kartı buna göre yerleşir.
+- `full()` ve `--vh`: iPhone ana ekrandan açılınca altta kalan boş şeridi kapatır.
+- Geniş bilgisayar ekranında menü sağda 340 piksellik sütundur. Yan duran telefonda ortada kalır.
