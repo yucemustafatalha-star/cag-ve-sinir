@@ -23,19 +23,19 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html` veya `grafik.js` değiştirilir.
-2. `sw.js` içindeki `cag-ve-sinir-v4` numarası artırılır (v5, v6...). Artırılmazsa telefon eski sürümde kalır.
+2. `sw.js` içindeki `cag-ve-sinir-v5` numarası artırılır (v6, v7...). Artırılmazsa telefon eski sürümde kalır.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır. Yeni sürüm inince sayfa maç oynanmıyorken kendiliğinden yenilenir.
 
 ## Oyundaki kurallar
 
-- **Amaç:** Aynı maçta 1, 2 veya 3 rakip olur (Mavi, Sarı, Mor). Bir rakibin ilk başkentini alan onu eler: kalan şehirleri tarafsız olur, ordusu dağılır. Bütün rakipler elenince kazanılır. Rakipler birbiriyle de savaşır. 25 dakika dolarsa şehir x100 + çağ x50 + asker sayısı yüksek olan kazanır.
+- **Amaç:** Aynı maçta 1 ile 7 arası bilgisayar rakibi olur (Mavi, Sarı, Mor, Turkuaz, Pembe, Beyaz, Yeşil), senle birlikte en çok 8 taraf. Bir rakibin ilk başkentini alan onu eler. Ayakta yalnız sen ya da ittifakın kalırsa kazanırsın. Senin ilk başkentin düşerse kaybedersin. 30 dakika dolarsa ittifakların şehir x100 + çağ x50 + asker toplamına bakılır.
 - **Kaynaklar:** Yiyecek ve altın.
 - **Çağlar:** Antik, Orta, Barut, Sanayi, Modern. Bedeli her iki kaynaktan 220, 420, 700, 1050.
 - **Askerler:** Mızraklı atlıyı, atlı okçuyu, okçu mızraklıyı yener. Adları ve görünüşleri çağla değişir.
 - **Binalar:** Tarla, Pazar, Sur. Her biri en çok 3. seviye.
-- **Harita:** 880 x 1360 birim (v3'te 640 x 1000). Yeşil Ada 19, İki Kıyı 15, Dağ Geçidi 17 şehir. Yakınlaşınca sağ altta küçük harita çıkar, dokununca oraya gidilir.
-- **Ordu sınırı:** 26 + şehir x6 + çağ x5, seferberlik +25. Maç 8 birlikle başlar. Yakından bakınca her birlik 5 askerdir.
+- **Harita:** 1120 x 1720 birim (v4'te 880 x 1360). Yeşil Ada 31, İki Kıyı 27, Dağ Geçidi 29 şehir. Yakınlaşınca sağ altta küçük harita çıkar, dokununca oraya gidilir.
+- **Ordu sınırı:** 26 + şehir x6 (dokuzuncu şehirden sonra x2) + çağ x5, seferberlik +25. Dörtten çok rakipte bilgisayar orduları %18, altıdan çok rakipte %30 küçülür.
 - **Savunma binaları:** Kule (tek hedef), mancınık/top (alan hasarı, uzun menzil), hisar (sağlam, sınırı genişletir, askeri iyileştirir). Kendi sınırına kurulur. Sınır: 3 + şehir + çağ. Çağla görünüşü ve gücü değişir.
 - **Roketler:** Modern Çağ'da önce roket üssü (1200/1200). Üç seçenek var: seyir füzesi (350/350, tek hedef, 20 sn), füze yağmuru (800/800, 6 füze, 40 sn), atom bombası (1800/1800, 90 sn).
 - **Atom bombası:** Hedef şehrin 96 birim çevresindeki bütün askerler ölür, şehir 60 saniye boş kalır. Diğer şehirler etkilenmez. Rakip Normal ve Zor'da kullanır, başkente atmaz.
@@ -44,7 +44,10 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Çağ seçimleri:** Orta: ticaret loncaları / savaş ocakları. Barut: kalın surlar / barut ustaları. Sanayi: demiryolu / fabrikalar. Modern: yayıncılık / seferberlik.
 - **Arazi:** Dağ yavaşlatır ama alınan hasarı azaltır. Orman okçu hasarını azaltır. Nehir köprü dışında çok yavaşlatır ve alınan hasarı artırır.
 - **Kervanlar:** En az iki şehir ve pazar gerekir. Yağmalayan 35 altın alır.
-- **Barış:** Her rakiple ayrı yapılır, 60 saniye sürer, altınla istenir. Güçlü rakip reddeder, zayıf düşen rakip kendisi teklif edebilir.
+- **Diplomasi:** Düğmesine basınca oyun durur. Barış (90 sn, altınla), ittifak, hediye (100 altın, güveni artırır), haraç isteme, savaş açma, ittifaktan ayrılma. Müttefiklere saldıracakları şehir gösterilebilir.
+- **İttifak:** 3-4 taraflı maçta en çok 2, 5-6 taraflıda 3, 7-8 taraflıda 4 ülke. Müttefikler savaşmaz, birbirinin sınırında iyileşir, zor durumda yardıma gelir. Rakipler de kendi aralarında kurar ve bozar. Tek rakipte ittifak yoktur.
+- **Güven:** -100 ile 100 arası. Hediye, ortak düşman ve ittifak artırır. Şehir almak, barışı bozmak, haraç istemek ve atom bombası düşürür. Çok güçlenen ülkeye herkes soğur.
+- **Başlangıç koruması:** Rakipler ilk 330/240/140 saniye (Kolay/Normal/Zor) senin başkentine yürümez.
 - **Haritalar:** Yeşil Ada, İki Kıyı, Dağ Geçidi. Zorluk: Kolay, Normal, Zor.
 
 ## Kodda nereye bakmalı (`index.html`)
@@ -56,10 +59,11 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `DEF`, `place`, `noPlace`: savunma binaları
 - `ROK`, `launch`, `blast`: roketler ve atom bombası
 - `buyPlane`, `sortie`, `fly`, `flak`, `aiAir`: hava alanı ve uçaklar
-- `rivals`, `calm`, `foes`, `peace`: rakipler ve barış
+- `S.tm`, `S.pc`, `S.op`: ittifak, barış ve güven. `ties`, `foes`: kim kime düşman. `join`, `leave`, `war`, `setPeace`, `won`
+- `ask`: senin isteklerin. `offer`, `answer`: sana gelen teklifler. `call`: müttefikleri çağırma. `aiDip`: rakiplerin diplomasisi. `diplo`: ekran
 - `grid`, `around`: kalabalık orduda hızlı komşu arama
 - `drawMini`: küçük harita
-- `migrate`: v2 ve v3 kayıtlarını büyük haritaya taşır (`S.ver` 4)
+- `migrate`: v2, v3 ve v4 kayıtlarını büyük haritaya taşır (`S.ver` 5)
 - `ai`, `aiDef`: rakibin kararları
 - `step`: oyunun her anındaki hesaplar
 - `draw3`: 3B görüntünün üstündeki yazılar ve can çubukları
@@ -78,7 +82,8 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `RIG`: asker iskeleti (yürüme, vuruş, ölüm). `defGeo`: savunma binaları. `rockets`: roket ve patlama. `daylight`: gün ve gece. `alive`: tekneler, kuşlar.
 - `smokeAt`, `dust`, `boom`, `muzzle`, `shoot`: efektler. `fit`, `zoomAt`, `drag`: kamera.
 - `man`: gerçekçi asker modeli. `rocketG`, `missG`: roketler. `post`: ışık parlaması, renk ve keskinlik katmanı, telefon yavaşsa kapanır.
-- Arazi 16, ağaçlar 12 parçadır, ekranda görünmeyen parça çizilmez.
+- Arazi 30, ağaçlar 24 parçadır, ekranda görünmeyen parça çizilmez. Uzaktan bakınca ağaçların yarısı çizilir.
+- Tarla parselleri ve kaya katmanları `terMat` içinde. Ortam gölgesi `land` içinde hesaplanır. `territory`: 8 ülkenin sınırı iki dokuda tutulur.
 - Oyun kurallarına dokunmaz, yalnızca `S` durumunu okur.
 - Telefon yavaş kalırsa çözünürlük kendiliğinden düşer. WebGL yoksa eski 2B çizim çalışır; adresin sonuna `?2b` yazınca da 2B açılır.
 
@@ -92,6 +97,6 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 ## Sıradaki fikirler
 
 - Özel askerleri olan milletler (örneğin Osmanlı, Roma, Moğol)
-- Daha çok harita, müttefiklik
+- Daha çok harita, müttefikten altın isteme
 - Dünya harikaları ile ikinci bir kazanma yolu
 - GitHub hesabını Claude'a bağlayıp güncellemeleri doğrudan yükletmek
