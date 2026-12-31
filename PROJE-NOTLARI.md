@@ -23,7 +23,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html` veya `grafik.js` değiştirilir.
-2. Sürüm numarası üç yerde birden artırılır (10 yerine 11): `sw.js` içinde `cag-ve-sinir-v10`, `sw.js` ve `index.html` içinde `grafik.js?v=10`, `index.html` içinde `const VER=10`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası üç yerde birden artırılır (11 yerine 12): `sw.js` içinde `cag-ve-sinir-v11`, `sw.js` ve `index.html` içinde `grafik.js?v=11`, `index.html` içinde `const VER=11`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -91,15 +91,18 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `land`: yükseklik haritası. `terMat`: çim, kaya, kar, kum, yol ve sınır renkleri. `sea`: deniz.
 - `plant`: ağaçlar. `town`: çağa göre şehirler, tarlalar, pazar, sur. `soldier`: çağa göre askerler.
 - `RIG`: asker iskeleti (yürüme, vuruş, ölüm). `defGeo`: savunma binaları. `rockets`: roket ve patlama. `daylight`: gün ve gece. `alive`: tekneler, kuşlar.
-- `smokeAt`, `dust`, `boom`, `muzzle`, `shoot`: efektler. `fit`, `zoomAt`, `drag`: kamera.
+- `smokeAt`, `dust`, `flame`, `explode`, `boom`, `thud` (taş gülle), `muzzle`, `shoot`: efektler. `fit`, `zoomAt`, `drag`: kamera.
 - `man`: gerçekçi asker modeli. `rocketG`, `missG`: roketler. `post`: ışık parlaması, renk ve keskinlik katmanı, telefon yavaşsa kapanır.
 - Arazi 48, ağaçlar 40 parçadır, ekranda görünmeyen parça çizilmez. Uzaktan bakınca ağaçların yarısı çizilir.
 - Tarla parselleri ve kaya katmanları `terMat` içinde. Ortam gölgesi `land` içinde hesaplanır. `territory`: 8 ülkenin sınırı iki dokuda tutulur.
 - `uRad`: arazideki radyasyon lekesi. `nukes` içinde `k` patlamanın büyüklüğü, `hy` hidrojen bombası.
 - `uPal`: iklim (0 yeşil, 1 çöl, 2 kar). `treeL`: uzaktan görünen sade ağaçlar. `civ`: köylüler. `supply`: ikmal arabası. `glide`: kameranın yumuşak uçuşu ve kayması.
 - Oyun saniyede 30 adım hesaplar, görüntü iki adımın arasını doldurur, bu yüzden birlikler takılmadan yürür.
+- Sürüm 11 savaş efektleri: `puffTex` duman dokusu (kodla üretilir). `puff` türleri (`k`): 0 duman, 2 parıltı, 3 alevli duman. `streak`: iz mermisi, kıvılcım, namlu alevi. `spray`, `toss`: savrulan toprak ve parça. `stain`: çukur, palet izi, ezilmiş toprak. `fires`: yanan enkaz. `flash`, `lights`: patlamanın çevreyi aydınlatması (en çok 4 ışık). `battle`: hepsini her karede yürütür. Kalite düşünce parça sayısı `Qn` ile azalır.
+- `fx` içindeki `u` atışı yapan askerin türüdür, tank topu ile tüfeği ayırır. Atış türleri (`shoot` içinde `k`): 0 ok, 1 tank mermisi, 2 roket, 3 gülle/obüs, 4 roketatar, 5 tüfek mermisi, `st` taş.
+- Bilgisayarda en üst kalitede görüntü 1,5 kat sık çizilir (`ratio`) ve gölge 4096 olur.
 - Oyun kurallarına dokunmaz, yalnızca `S` durumunu okur.
-- Telefon yavaş kalırsa kalite kendiliğinden düşer (dört kademe) ve `cag-kalite` adıyla hatırlanır. WebGL yoksa eski 2B çizim çalışır; adresin sonuna `?2b` yazınca da 2B açılır.
+- Telefon yavaş kalırsa kalite kendiliğinden düşer (dört kademe) ve `cag-kalite-11` adıyla hatırlanır. WebGL yoksa eski 2B çizim çalışır; adresin sonuna `?2b` yazınca da 2B açılır.
 
 ## Bilinen sınırlar
 
