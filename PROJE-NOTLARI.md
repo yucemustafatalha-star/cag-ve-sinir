@@ -23,14 +23,14 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html` veya `grafik.js` değiştirilir.
-2. Sürüm numarası üç yerde birden artırılır (8 yerine 9): `sw.js` içinde `cag-ve-sinir-v8`, `sw.js` ve `index.html` içinde `grafik.js?v=8`, `index.html` içinde `const VER=8`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası üç yerde birden artırılır (9 yerine 10): `sw.js` içinde `cag-ve-sinir-v9`, `sw.js` ve `index.html` içinde `grafik.js?v=9`, `index.html` içinde `const VER=9`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
 
 ## Oyundaki kurallar
 
-- **Amaç:** Üç yol var. Şehirlerin %75'ini (müttefikler dahil) 90 saniye tutmak, bütün rakip başkentleri düşürmek ya da 30 dakika sonunda önde olmak. 1 ile 7 arası rakip olur, menüde 2 seçili gelir. Senin ilk başkentin düşerse kaybedersin.
+- **Amaç:** Haritada tek bir düşman unsuru (şehir, asker, savunma binası, uçak) kalmayana kadar oyun sürer. Süre sınırı ve toprakla kazanma yoktur (sürüm 9'da kaldırıldı). Başkenti düşen ülke başkentini en güvenli şehrine taşır. Şehirsiz kalan ülkenin son birlikleri en yakın şehre saldırır, alırsa yeniden kurulur. Müttefikler düşman sayılmaz. Sen, hiç şehrin ve şehir alabilecek askerin kalmayınca kaybedersin. 1 ile 7 arası rakip olur, menüde 2 seçili gelir.
 - **Kaynaklar:** Yiyecek ve altın. Ticaret sınırı: çağa göre belli bir gelirin (10 + 6 x çağ) üstü dörtte bire düşer. Tarla ve pazarı halk kendisi kurar (`S.gov`), Bina sekmesinden kapatılır. "Sürekli eğit" (`S.rep`) açıksa şehirler son askeri eğitmeyi sürdürür.
 - **Özel kaynaklar:** İpek (altın), tuz (yiyecek), demir (hasar %12), yılkı (atlı %25 ucuz). Haritada bazı şehirlerin adının yanında renkli nokta olarak görünür.
 - **Çağlar:** Antik, Orta, Barut, Sanayi, Modern. Bedeli her iki kaynaktan 260, 560, 1000, 1500.
@@ -40,8 +40,9 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Ekran:** Her ordunun bayrağı var (renk ülke, simge tür, sayı asker). Oklar yürüyüş yönünü gösterir. Üstteki şerit her ülkenin ne yaptığını yazar. Sarı düğme sıradaki en gerekli işi tek dokunuşla yapar. Kendi bayrağına dokun, sonra hedefe dokun.
 - **Ordu sınırı:** 26 + şehir x6 (dokuzuncu şehirden sonra x2) + çağ x5, seferberlik +25. Dörtten çok rakipte bilgisayar orduları %18, altıdan çok rakipte %30 küçülür.
 - **Savunma binaları:** Kule (tek hedef), mancınık/top (alan hasarı, uzun menzil), hisar (sağlam, sınırı genişletir, askeri iyileştirir). Kendi sınırına kurulur. Sınır: 3 + şehir + çağ. Çağla görünüşü ve gücü değişir.
-- **Roketler:** Modern Çağ'da önce roket üssü (1200/1200). Üç seçenek var: seyir füzesi (350/350, tek hedef, 20 sn), füze yağmuru (800/800, 6 füze, 40 sn), atom bombası (1800/1800, 90 sn).
+- **Roketler:** Modern Çağ'da önce roket üssü (1200/1200). Dört seçenek var: seyir füzesi (350/350, tek hedef, 20 sn), füze yağmuru (800/800, 6 füze, 40 sn), atom bombası (1800/1800, 90 sn), hidrojen bombası (3200/3200, 150 sn).
 - **Atom bombası:** Hedef şehrin 96 birim çevresindeki bütün askerler ölür, şehir 60 saniye boş kalır. Diğer şehirler etkilenmez. Rakip Normal ve Zor'da kullanır, başkente atmaz.
+- **Hidrojen bombası:** 165 birim çevredeki bütün askerler ölür, hedef şehir 90 saniye boş kalır, alandaki öbür düşman ve sahipsiz şehirler ağır hasar alır. Bölge 30 saniye radyasyonlu kalır (`S.z`, `RADT`, `RADD`): giren herkesin canı merkezde yaklaşık 12 saniyede biter, kenarda daha yavaş azalır, orada iyileşme olmaz. Bilgisayar radyasyondan kaçar. Rakip Normal ve Zor'da seyrek kullanır, başkentin alanda kalıyorsa atmaz.
 - **Hava alanı:** Sanayi Çağı'nda açılır (420/480), en çok 2 tane. Her birine 4 uçak alınır. Bombala denip hedefe dokununca uçaklar kalkar, bombalar, döner ve yeniden yüklenir. Şehirler, kuleler ve hisarlar uçağa ateş eder, mancınık ve top edemez. Sanayi'de çift kanatlı, Modern'de jet.
 - **Sınırlar:** Şehir ve çağla genişler. Düşman sınırında ordu yıpranır, kendi sınırında iyileşir.
 - **Çağ seçimleri:** Orta: ticaret loncaları / savaş ocakları. Barut: kalın surlar / barut ustaları. Sanayi: demiryolu / fabrikalar. Modern: yayıncılık / seferberlik.
@@ -67,7 +68,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `MAPS.push`: yeni haritalar. `half` yarısı, öbür yarısı aynalanır, yollar, başkentler ve köprüler kendiliğinden hesaplanır
 - `field`, `steer`: yol bulma. `order`: dizilişle yürüyüş emri
 - `armies`, `banners`, `arrows`, `plate`: ordu bayrakları, yürüyüş okları, şehir levhaları
-- `nations`, `doing`, `news`, `feed`: ülke şeridi ve haberler. `advice`: sıradaki iş. `govern`: halkın kurduğu ekonomi. `landWin`: toprak zaferi
+- `nations`, `doing`, `news`, `feed`: ülke şeridi ve haberler. `advice`: sıradaki iş. `govern`: halkın kurduğu ekonomi. `gone`: haritada bir şeyi kalmayan ülkeyi eler, `left`, `count`: bir ülkeden kalanlar, `lastStand`: şehirsiz ülkenin son saldırısı, `radAt`, `flee`: radyasyon
 - `grid`, `around`: kalabalık orduda hızlı komşu arama
 - `drawMini`: küçük harita
 - `migrate`: v2, v3 ve v4 kayıtlarını büyük haritaya taşır (`S.ver` 6)
@@ -91,6 +92,7 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `man`: gerçekçi asker modeli. `rocketG`, `missG`: roketler. `post`: ışık parlaması, renk ve keskinlik katmanı, telefon yavaşsa kapanır.
 - Arazi 30, ağaçlar 24 parçadır, ekranda görünmeyen parça çizilmez. Uzaktan bakınca ağaçların yarısı çizilir.
 - Tarla parselleri ve kaya katmanları `terMat` içinde. Ortam gölgesi `land` içinde hesaplanır. `territory`: 8 ülkenin sınırı iki dokuda tutulur.
+- `uRad`: arazideki radyasyon lekesi. `nukes` içinde `k` patlamanın büyüklüğü, `hy` hidrojen bombası.
 - `uPal`: iklim (0 yeşil, 1 çöl, 2 kar). `treeL`: uzaktan görünen sade ağaçlar. `civ`: köylüler. `supply`: ikmal arabası. `glide`: kameranın yumuşak uçuşu ve kayması.
 - Oyun saniyede 30 adım hesaplar, görüntü iki adımın arasını doldurur, bu yüzden birlikler takılmadan yürür.
 - Oyun kurallarına dokunmaz, yalnızca `S` durumunu okur.
