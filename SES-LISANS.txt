@@ -1,0 +1,29 @@
+# Seslerin kaynağı ve lisansı
+
+`sesler-16.bin` içindeki sesler aşağıdaki serbest lisanslı oyunların kayıtlarından hazırlandı. Kayıtlar kırpıldı, karıştırıldı, ses düzeyleri ve tonları değiştirildi.
+
+Lisans: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/
+
+`sesler-16.bin` de aynı lisansla (CC BY-SA 3.0) paylaşılır. Bu lisans yalnızca ses paketini kapsar, oyunun kodunu kapsamaz.
+
+## 0 A.D. — Wildfire Games
+
+http://www.wildfiregames.com/ , https://play0ad.com/
+
+actor/human/death/death_11.ogg, actor/human/death/death_13.ogg, actor/human/death/death_14.ogg, actor/human/death/death_16.ogg, actor/human/death/death_17.ogg, actor/human/death/death_18.ogg, actor/human/death/male_death_26.ogg, actor/human/death/male_death_34.ogg, actor/human/death/male_death_35.ogg, actor/human/death/male_death_37.ogg, actor/human/death/male_death_40.ogg, actor/human/death/male_death_42.ogg, actor/human/death/male_death_47.ogg, actor/human/death/male_death_49.ogg, actor/human/death/male_death_55.ogg, actor/human/death/male_death_57.ogg, actor/human/death/male_death_58.ogg, ambient/weather/thunder_10.ogg, ambient/weather/windstorm_11.ogg, attack/destruction/building_collapse_large_01.ogg, attack/destruction/building_collapse_large_02.ogg, attack/impact/arrow_dirt_01.ogg, attack/impact/arrow_dirt_02.ogg, attack/impact/arrow_dirt_03.ogg, attack/impact/arrow_dirt_07.ogg, attack/impact/arrow_dirt_08.ogg, attack/impact/arrow_dirt_09.ogg, attack/impact/arrow_metal_03.ogg, attack/impact/arrow_metal_04.ogg, attack/impact/arrow_metal_05.ogg, attack/impact/arrow_wood_02.ogg, attack/impact/arrow_wood_04.ogg, attack/impact/arrow_wood_06.ogg, attack/impact/shield_metal_03.ogg, attack/impact/shield_metal_05.ogg, attack/impact/shield_metal_07.ogg, attack/impact/siegeprojectilehit_01.ogg, attack/impact/siegeprojectilehit_02.ogg, attack/impact/siegeprojectilehit_03.ogg, attack/impact/siegeprojectilehit_04.ogg, attack/siege/ballist_attack_01.ogg, attack/siege/ballist_attack_02.ogg, attack/siege/onager_shooting_11.ogg, attack/weapon/Musket_1.ogg, attack/weapon/Musket_3.ogg, attack/weapon/bow_attack_01.ogg, attack/weapon/bow_attack_02.ogg, attack/weapon/bow_attack_03.ogg, attack/weapon/bow_attack_04.ogg, attack/weapon/bow_attack_05.ogg, attack/weapon/bow_attack_06.ogg, attack/weapon/bow_attack_07.ogg, attack/weapon/bow_attack_08.ogg, attack/weapon/sword_attack_01.ogg, attack/weapon/sword_attack_02.ogg, attack/weapon/sword_attack_03.ogg, attack/weapon/sword_attack_06.ogg, attack/weapon/sword_attack_07.ogg, attack/weapon/sword_attack_08.ogg, attack/weapon/sword_attack_09.ogg, attack/weapon/sword_attack_10.ogg, attack/weapon/sword_attack_13.ogg, attack/weapon/sword_attack_14.ogg, attack/weapon/swordhit_10a.ogg, attack/weapon/swordhit_12.ogg, attack/weapon/swordhit_13b.ogg, attack/weapon/swordhit_14a.ogg, attack/weapon/swordhit_16a.ogg, attack/weapon/swordhit_17.ogg, attack/weapon/swordhit_19.ogg, interface/alarm/alarmattackplayer_1.ogg, interface/alarm/alarmcreatemiltaryfoot_1.ogg, interface/alarm/alarmdefeat_1.ogg, interface/alarm/alarmvictory_1.ogg, interface/select/building/sel_market.ogg, interface/select/resource/sel_tree_01.ogg
+
+## MegaGlest — The Glest Team
+
+http://glest.org , https://megaglest.org/
+
+archer_attack2.wav, archer_attack3.wav, archer_attack4.wav, guard_attack1.wav, guard_attack11.wav, guard_attack13.wav, guard_attack3.wav, guard_attack5.wav, guard_attack7.wav, guard_attack9.wav, guard_die3.wav, swordman_attack1.wav, swordman_attack11.wav, swordman_attack4.wav, swordman_attack5.wav, swordman_attack7.wav, swordman_attack9.wav, swordman_die1.wav
+
+## UFO: Alien Invasion — "Marine" Baklund, Gren, Christian Hoffmann, Slippycurb
+
+https://ufoai.org/
+
+weapons/bullet-chaingun-5x.ogg, weapons/bullet-hmg-5x.ogg, weapons/bullet-pistol.ogg, weapons/bullet-rifle-3x.ogg, weapons/bullet-rifle.ogg, weapons/bullet-smg-5x.ogg, weapons/bullet-sniper.ogg, weapons/explosion-fire.ogg, weapons/explosion-grenade.ogg, weapons/explosion-rocket.ogg, weapons/explosion.ogg, weapons/grenade-launcher.ogg, weapons/rocket-human.ogg, weapons/ugv-cannon-fire.ogg
+
+## Bu oyun için üretilenler
+
+Uçak geçişi, siren ve düşen bomba ıslığı kodla üretildi.
