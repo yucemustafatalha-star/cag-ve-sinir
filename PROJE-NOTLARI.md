@@ -26,7 +26,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html`, `grafik.js` veya `ses.js` değiştirilir.
-2. Sürüm numarası her yerde birden artırılır (16 yerine 17): `sw.js` içinde `cag-ve-sinir-v16`, `sw.js` ve `index.html` içinde `grafik.js?v=16` ve `ses.js?v=16`, `index.html` içinde `const VER=16`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası her yerde birden artırılır (17 yerine 18): `sw.js` içinde `cag-ve-sinir-v17`, `sw.js` ve `index.html` içinde `grafik.js?v=17` ve `ses.js?v=17`, `index.html` içinde `const VER=17`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -53,7 +53,10 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Kervanlar:** En az iki şehir ve pazar gerekir. Yağmalayan 35 altın alır.
 - **Diplomasi:** Düğmesine basınca oyun durur. Barış (90 sn, altınla), ittifak, hediye (100 altın, güveni artırır), haraç isteme, savaş açma, ittifaktan ayrılma. Müttefiklere saldıracakları şehir gösterilebilir.
 - **Casus:** Diplomasi ekranında müttefikin olmayan bir ülkeye gönderilir. Bir seferde bir casus, 10 saniyede işini yapar, 25 saniyede bir gönderilir. İttifakını boz (200 altın), altın çal (90), sabotaj yap (160: sırayla roket üssü, hava alanı, hisar, top, kule, yoksa sur); fiyat çağla artar. Şans çağ farkına ve zorluğa göre değişir, aynı ülkeye 90 saniye içinde yeniden gidince düşer. Yakalanınca güven 20 düşer. Rakipler casus göndermez.
-- **İttifak:** 3-4 taraflı maçta en çok 2, 5-6 taraflıda 3, 7-8 taraflıda 4 ülke. Müttefikler savaşmaz, birbirinin sınırında iyileşir, zor durumda yardıma gelir. Rakipler de kendi aralarında kurar ve bozar. Tek rakipte ittifak yoktur.
+- **İttifak (sürüm 17):** Yaşayan ülkelerin en çok yarısı aynı ittifakta olur (7'de 3, 5'te 2, 3 ülke kalınca 2). Müttefikler savaşmaz, birbirinin sınırında iyileşir, zor durumda yardıma gelir. Tek rakipte ittifak yoktur.
+- **Dinamik ilişkiler (sürüm 17):** İttifak içi güven zamanla, ittifak çok güçlenince, ortak fazla büyüyünce ve göz konan şehri müttefik kapınca düşer. Güçlü bir dış düşman ittifakı bir arada tutar. Güven 3'ün altına inince ülke ayrılır, 25 saniye sonra savaş başlar, aynı ikili 150 saniye yeniden birleşmez. Her ülkenin huyu var: sadık, hırslı, temkinli, fırsatçı. Ezici bir ittifaka karşı dışarıda kalanlar birbirine ve sana yakınlaşır.
+- **Araya girmek:** Karşı ittifaktan birine hediye verince müttefikleri ondan kuşkulanır. Sana müttefiklerinden çok güvenen ülke taraf değiştirir. Gergin ittifakta casusun şansı artar. Kendi müttefikin soğuyunca haber gelir, pay isteyebilir.
+- **Saldırı sırası:** Bir ülkeye aynı anda en çok 1/2/3 (Kolay/Normal/Zor) bilgisayar ordusu yürür, toplamları da savunanın ordusunun 1/2,2/2,7 katını geçmemeye çalışır. Bilgisayarlar aralarında ancak ikisinin de başka bilgisayar düşmanı kalıyorsa barışır, böylece herkes aynı anda sana dönmez.
 - **Güven:** -100 ile 100 arası. Hediye, ortak düşman ve ittifak artırır. Şehir almak, barışı bozmak, haraç istemek ve atom bombası düşürür. Çok güçlenen ülkeye herkes soğur.
 - **Başlangıç koruması:** Rakipler ilk 330/240/140 saniye (Kolay/Normal/Zor) senin başkentine yürümez.
 - **Haritalar:** Yeşil Ada, İki Kıyı, Dağ Geçidi. Zorluk: Kolay, Normal, Zor.
@@ -68,6 +71,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `ROK`, `launch`, `blast`: roketler ve atom bombası
 - `buyPlane`, `sortie`, `fly`, `flak`, `aiAir`: hava alanı ve uçaklar
 - `S.tm`, `S.pc`, `S.op`: ittifak, barış ve güven. `ties`, `foes`: kim kime düşman. `join`, `leave`, `war`, `setPeace`, `won`
+- `chars`, `strain`, `boss`, `tense`, `luring`: huylar, ittifak içi gerginlik, ezici ittifak, gerginlik haberi, taraf değiştirme. `ai` içindeki `crowd`: bir ülkeye yığılma sınırı
 - `SPY`, `sendSpy`, `spyWork`, `spyP`: casuslar. `silos`, `armed`, `rest`: roket üsleri ve yenilenme
 - `grow`: eski sürümlerin maçını büyüyen haritaya taşır
 - `ask`: senin isteklerin. `offer`, `answer`: sana gelen teklifler. `call`: müttefikleri çağırma. `aiDip`: rakiplerin diplomasisi. `diplo`: ekran
