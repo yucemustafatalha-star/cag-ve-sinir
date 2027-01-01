@@ -153,11 +153,11 @@ html,body{height:var(--vh,100%)}
 </style>
 <div id="veil"><div id="card" role="dialog" aria-label="Menü"></div></div>
 <script src="three.min.js"></script>
-<script src="grafik.js?v=16"></script>
-<script src="ses.js?v=16"></script>
+<script src="grafik.js?v=17"></script>
+<script src="ses.js?v=17"></script>
 <script>
 {
-const VER=16;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
+const VER=17;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
 let offline='';
 const $=i=>document.getElementById(i),W=1680,H=2584,NO=9,/* NO: tarafsız */CX=W/2,CY=H/2,MK=1.5,/* MK: harita verileri 1120 x 1720 için yazıldı, bu kadar büyütülür */GX_=a=>CX+(a-560)*MK,GY_=b=>CY+(b-860)*MK,TAU=Math.PI*2;
 const AGES=['Antik Çağ','Orta Çağ','Barut Çağı','Sanayi Çağı','Modern Çağ'];
@@ -309,14 +309,27 @@ const FM=new Uint8Array(100),key=(a,b)=>a<b?a*10+b:b*10+a,ally=(a,b)=>a!=b&&a<NO
 function ties(){const n=S.p.length;for(let a=0;a<10;a++)for(let b=0;b<10;b++)FM[a*10+b]=a!=b&&!(a<n&&b<n&&(S.tm[a]==S.tm[b]||peaceT(a,b)>0))?1:0;
  RR=S.p.map(()=>({}));for(const i in M.rare){const c=S.c[i];if(c&&c.o<NO&&RR[c.o])RR[c.o][M.rare[i]]=(RR[c.o][M.rare[i]]||0)+1}}
 const foes=(a,b)=>FM[a*10+b]===1,calm=o=>o>0&&o<NO&&!foes(0,o);
-const alive=()=>S.p.map((p,i)=>i).filter(i=>!S.p[i].out),bloc=o=>alive().filter(i=>S.tm[i]==S.tm[o]),maxBloc=()=>S.p.length<3?1:S.p.length<5?2:S.p.length<7?3:4;
+const alive=()=>S.p.map((p,i)=>i).filter(i=>!S.p[i].out),bloc=o=>alive().filter(i=>S.tm[i]==S.tm[o]),maxBloc=()=>{const n=alive().length;return n<3?1:n<4?2:n>>1};/* ittifak yaşayan ülkelerin yarısını geçemez */
 const like=(o,a,d)=>{if(o!=a)S.op[o][a]=Math.max(-100,Math.min(100,S.op[o][a]+d))},armyB=o=>bloc(o).reduce((n,i)=>n+army(i),0),power=o=>S.c.filter(c=>c.o==o).length*4+army(o)+age(o)*6;
 const drop=()=>{ties();S.ai.forEach((m,i)=>{if(m.goal!=null&&!foes(S.c[m.goal].o,i))m.goal=m.call=null})};
 /* barış iki ittifakın bütün üyelerini kapsar */
 function setPeace(a,b,sec){for(const i of bloc(a))for(const j of bloc(b))S.pc[key(i,j)]=S.time+sec;drop()}
 const fits=(a,b)=>S.tm[a]!=S.tm[b]&&bloc(a).length+bloc(b).length<=maxBloc(),common=(a,b)=>alive().some(i=>foes(i,a)&&foes(i,b));
-function join(a,b){const t=S.tm[a];for(const i of bloc(b))S.tm[i]=t;for(const i of bloc(a))for(const j of bloc(a))if(i<j){S.pc[key(i,j)]=0;like(i,j,12);like(j,i,12)}drop();won()}
-function leave(o){const B=bloc(o).filter(i=>i!=o);S.tm[o]=100+S.n++;for(const i of B){S.pc[key(i,o)]=S.time+25;like(i,o,-35)}drop()}
+function join(a,b){chars();const t=S.tm[a],old=new Set;for(const i of alive())for(const j of alive())if(i<j&&ally(i,j))old.add(key(i,j));for(const i of bloc(b))S.tm[i]=t;for(const i of bloc(a))for(const j of bloc(a))if(i<j){S.pc[key(i,j)]=0;like(i,j,12);like(j,i,12);S.op[i][j]=Math.max(S.op[i][j],32);S.op[j][i]=Math.max(S.op[j][i],32);if(!old.has(key(i,j)))S.jt[key(i,j)]=S.time}drop();won()}
+function leave(o){chars();const B=bloc(o).filter(i=>i!=o);S.tm[o]=100+S.n++;for(const i of B){S.pc[key(i,o)]=S.time+25;like(i,o,-35);like(o,i,-25);S.jt[key(i,o)]=S.time}drop()}
+/* dinamik ilişkiler. S.ch[o]: ülkenin huyu. S.jt[a,b]: ittifakın kurulduğu ya da bozulduğu an. S.gw[a,b]: gerginlik haberi en son ne zaman verildi */
+const CH=['Sadık','Hırslı','Temkinli','Fırsatçı'],CHT=['ittifakını zor bozar','ganimeti paylaşmak istemez','güçlenen müttefikinden korkar','kaybeden tarafı bırakır'];
+function chars(){if(!S.jt){S.jt={};for(const i of alive())for(const j of alive())if(i<j&&ally(i,j))S.jt[key(i,j)]=S.time}S.gw=S.gw||{};if(!S.ch)S.ch=S.p.map(()=>Math.random()*4|0)}
+const blocP=o=>bloc(o).reduce((n,i)=>n+power(i),0),bond=(a,b)=>Math.min(S.op[a][b],S.op[b][a]),sinceT=(a,b)=>S.time-(S.jt[key(a,b)]??-1e9);
+/* herkesi ezecek kadar güçlenen ittifakın bir üyesi, yoksa -1 */
+function boss(){const A=alive(),tot=A.reduce((n,i)=>n+power(i),0);if(A.length<4)return-1;const l=[...new Set(A.map(i=>S.tm[i]))].map(t=>A.find(i=>S.tm[i]==t)).map(i=>[i,blocP(i)]).sort((a,b)=>b[1]-a[1]);return l[1]&&l[0][1]>tot*.4&&l[0][1]>l[1][1]*1.25?l[0][0]:-1}
+/* ittifak içi gerginlik: zamanla bıkkınlık, zafer yaklaşınca ganimet kavgası, güçlü ortaktan korku. Dışarıdaki güçlü düşman ittifakı bir arada tutar */
+function strain(o,a){const B=bloc(o),bp=blocP(o),A=alive(),tot=A.reduce((n,i)=>n+power(i),0),rest=Math.max(0,...A.filter(i=>!B.includes(i)).map(blocP)),c=S.ch[o];
+ let t=Math.max(0,Math.min(42,(sinceT(o,a)-60)/5));t+=Math.max(0,bp/tot-.4)*110;if(power(a)>bp/B.length*1.25)t+=c==2?28:15;if(B.length>maxBloc())t+=20;if(rest>bp*1.05)t+=c==3?20:-24;return t+[-14,10,0,4][c]}
+/* iki müttefikin arası bozulunca haber verir, oyuncu araya girebilsin */
+function tense(o,a,why){const k=key(o,a);if(S.time-(S.gw[k]??-1e9)<70)return;S.gw[k]=S.time;if(!o||!a){const q=o||a;return news(q,RN[q]+' ittifakınızdan soğuyor, hediye gönder ya da birlikte saldır',null,null,1)}news(o,RN[o]+' ile '+RN[a]+(why||' arasında gerginlik var'))}
+/* karşı ittifaktan ülke çekme: sana, müttefiklerinden çok güvenmeli */
+const weak=o=>Math.min(...pals(o).map(i=>bond(o,i))),luring=o=>!ally(0,o)&&pals(o).length>0&&!fits(0,o)&&bloc(0).length<maxBloc(),canAlly=o=>fits(0,o)||luring(o),willAlly=o=>S.op[o][0]>=need(o)&&(!luring(o)||S.op[o][0]>weak(o));
 function war(a,b){if(ally(a,b))leave(a);const broke=peaceT(a,b)>0;for(const i of bloc(a))for(const j of bloc(b))S.pc[key(i,j)]=0;like(b,a,-35);if(broke)for(const i of alive())if(i!=a&&i!=b)like(i,a,-9);drop()}
 /* yaşayan herkes aynı ittifaktaysa maç biter */
 function won(){const A=alive();if(S.over||A.length>1&&A.some(i=>S.tm[i]!=S.tm[A[0]]))return false;const me=S.tm[A[0]]==S.tm[0]&&!S.p[0].out;finish(me?0:A[0],me?A.length>1?'İttifakın kazandı: '+A.map(i=>RN[i]).join(', ')+'.':'Haritada tek bir düşman unsuru kalmadı.':'son');return true}
@@ -325,7 +338,7 @@ const pay=(o,[f,g],dry)=>{const p=S.p[o];if(p.f<f||p.g<g)return false;if(!dry){p
 const spawn=(o,t,x,y)=>S.u.push({id:S.n++,o,t,x,y,hp:1,tx:x,ty:y,run:0,cd:0,face:o?1:-1});
 
 function fresh(lv,mp=mapNo,n=rivalN){mapNo=mp;setMap(mp);const cs=[0,...MAPS[mp].caps[n-1]],P=[...cs.keys()];
- S={ver:8,map:mp,gov:1,rep:0,tm:P.map(i=>i),pc:{},op:P.map(o=>P.map(a=>o==a?0:(Math.random()*30-(a?12:[4,12,22][lv]))|0)),off:null,v:[],d:[],b:[],a:[],m:[],z:[],level:lv,time:0,n:1,over:null,choose:false,u:[],p:P.map(()=>({f:240,g:180,age:0,at:0,perks:[],ask:0,ta:0})),ai:P.map(i=>({rest:[75,40,20][lv]+i*8})),
+ S={ver:8,map:mp,gov:1,rep:0,tm:P.map(i=>i),pc:{},op:P.map(o=>P.map(a=>o==a?0:(Math.random()*30-(a?12:[4,12,22][lv]))|0)),off:null,jt:{},gw:{},ch:P.map(()=>Math.random()*4|0),v:[],d:[],b:[],a:[],m:[],z:[],level:lv,time:0,n:1,over:null,choose:false,u:[],p:P.map(()=>({f:240,g:180,age:0,at:0,perks:[],ask:0,ta:0})),ai:P.map(i=>({rest:[75,40,20][lv]+i*8})),
  c:SITES.map(([x,y,name],i)=>{const o=cs.indexOf(i);return{id:i,x,y,name,o:o<0?NO:o,cap:o>=0,home:o,farm:0,market:0,wall:0,q:[],qt:0,hit:-9,hp:1,cd:0}})};
  for(const o of P){const c=S.c[cs[o]],q=c.y>CY?-1:1;for(let i=0;i<9;i++)spawn(o,[0,0,0,0,1,1,1,2,3][i],c.x-68+i*17,c.y+q*58)}
  sel=0;selD=null;selA.clear();tab='asker';roxOn=false;mode=null;fx=[];dirty=true;news_=[];AR=[];ties()}
@@ -365,16 +378,17 @@ const ageUp=o=>{const p=S.p[o];if(p.age>3)return'Son çağdasın';if(p.at)return
 const FEE=()=>90+45*age(0),GIFT=100,PEACE=90;
 /* gelen teklif: k peace barış (altın verir), ally ittifak, trib haraç ister */
 function offer(o,k,g=0){if(S.auto||S.off||S.over)return;S.off={o,k,g,t:S.time+18};snd('horn')}
-const offText=f=>RN[f.o]+(f.k=='peace'?' barış istiyor, '+f.g+' altın veriyor':f.k=='ally'?' ittifak kurmak istiyor':' barış için '+f.g+' altın haraç istiyor');
+const offText=f=>RN[f.o]+(f.k=='peace'?' barış istiyor, '+f.g+' altın veriyor':f.k=='ally'?' ittifak kurmak istiyor':f.k=='share'?' ganimetten pay istiyor: '+f.g+' altın':' barış için '+f.g+' altın haraç istiyor');
 function answer(yes){const f=S.off;if(!f)return;S.off=null;const p=S.p[f.o];if(p.out)return;
- if(!yes){like(f.o,0,f.k=='trib'?-4:-7);return RN[f.o]+' teklifini reddettin'}
+ if(!yes){like(f.o,0,f.k=='trib'?-4:f.k=='share'?-16:-7);return RN[f.o]+' teklifini reddettin'}
  if(f.k=='ally'){if(!fits(0,f.o))return'İttifak dolu, en çok '+maxBloc()+' ülke olabilir';join(0,f.o);snd('win');return RN[f.o]+' artık müttefikin'}
+ if(f.k=='share'){if(!ally(0,f.o))return;if(!pay(0,[0,f.g]))return'Altının yetmiyor';p.g+=f.g;like(f.o,0,24);snd('coin');return RN[f.o]+' payını aldı, ittifakınız güçlendi'}
  if(f.k=='trib'){if(!pay(0,[0,f.g]))return'Altının yetmiyor';p.g+=f.g}else{const k=Math.min(f.g,p.g);p.g-=k;S.p[0].g+=k}
  like(f.o,0,8);setPeace(0,f.o,PEACE);snd('win');return RN[f.o]+' ile barış yapıldı, '+PEACE+' saniye saldırı yok'}
 /* oyuncunun istekleri. Hepsi ekranda gösterilecek bir cümle döndürür */
-const need=o=>(common(0,o)?18:30)+(level>1?6:0);
+const need=o=>{const b=boss();return(common(0,o)?18:30)+(level>1?6:0)-(b>=0&&!ally(0,b)&&!ally(o,b)&&b!=o&&b?14:0)};/* ezici bir ittifaka karşı herkes daha kolay birleşir */
 function ask(o,k){const p=S.p[o],n=RN[o],wait=Math.ceil(p.ask-S.time);if(p.out)return n+' elendi';
- if(k=='gift'){if(!pay(0,[0,GIFT]))return'Hediye için altının yetmiyor';p.g+=GIFT;like(o,0,18);for(const e of alive())if(e&&e!=o&&foes(e,o))like(e,0,-3);snd('coin');return n+' hediyeyi sevdi'}
+ if(k=='gift'){if(!pay(0,[0,GIFT]))return'Hediye için altının yetmiyor';p.g+=GIFT;like(o,0,18);for(const e of alive())if(e&&e!=o&&foes(e,o))like(e,0,-3);snd('coin');if(!ally(0,o)&&pals(o).length){for(const e of pals(o)){like(e,o,-9);like(o,e,-4)}return n+' hediyeyi sevdi, müttefikleri ondan kuşkulandı'}return n+' hediyeyi sevdi'}
  if(k=='war'){if(foes(0,o))return n+' ile zaten savaştasın';war(0,o);snd('horn');return n+' ülkesine savaş açtın'}
  if(k=='leave'){if(!ally(0,o))return;leave(0);snd('horn');return'İttifaktan ayrıldın, 25 saniye sonra savaş başlar'}
  if(k=='call')return;
@@ -382,16 +396,17 @@ function ask(o,k){const p=S.p[o],n=RN[o],wait=Math.ceil(p.ask-S.time);if(p.out)r
  if(k=='peace'){if(!foes(0,o))return n+' ile zaten barıştasın';if(S.p[0].g<FEE())return'Barış için altının yetmiyor';
   if(S.op[o][0]<25&&armyB(o)>armyB(0)*1.6+4||S.op[o][0]<-75){p.ask=S.time+25;return n+(S.op[o][0]<-75?' sana çok kızgın, reddetti':' kendini güçlü görüyor, reddetti')}
   pay(0,[0,FEE()]);p.g+=FEE();like(o,0,5);p.ask=S.time+8;setPeace(0,o,PEACE);snd('win');return n+' ile barış yapıldı, '+PEACE+' saniye saldırı yok'}
- if(k=='ally'){if(S.p.length<3)return'Tek rakip varken ittifak kurulmaz';if(!fits(0,o))return'İttifak dolu, en çok '+maxBloc()+' ülke olabilir';
+ if(k=='ally'){if(S.p.length<3)return'Tek rakip varken ittifak kurulmaz';if(!canAlly(o))return'İttifak dolu, en çok '+maxBloc()+' ülke olabilir';
+  if(S.op[o][0]>=need(o)&&!willAlly(o)){p.ask=S.time+15;return n+' müttefiklerine senden çok güveniyor. Hediye gönder ya da aralarının açılmasını bekle'}
   if(S.op[o][0]<need(o)){p.ask=S.time+20;like(o,0,1);return n+' henüz sana güvenmiyor. Hediye gönder, barış yap ya da ortak düşmana saldır'}
-  join(0,o);snd('win');return n+' artık müttefikin'}
+  const old=luring(o)?pals(o):[];if(old.length)leave(o);join(0,o);snd('win');return n+(old.length?' müttefiklerini bırakıp senin tarafına geçti':' artık müttefikin')}
  if(k=='trib'){p.ask=S.time+60;if(power(0)<power(o)*1.7||ally(0,o)){like(o,0,-10);return n+' haraç vermeyi reddetti'}
   const g=Math.round(Math.min(p.g*.7,90+50*age(o)));p.g-=g;S.p[0].g+=g;like(o,0,-14);snd('coin');return n+' korktu, '+g+' altın verdi'}}
 /* casuslar: bir seferde bir casus gider, SPYT saniye sonra işini yapar, SPYW saniye sonra yenisi gönderilir. S.sp yoldaki casus {a ülke, k görev, t varış}.
    S.p[a].al: o ana kadar ülke tetikte, başarı şansı düşer */
 const SPY={split:{name:'İttifakını boz',g:200},steal:{name:'Altın çal',g:90},sabo:{name:'Sabotaj yap',g:160}},SPYT=10,SPYW=25;
 const spyCost=k=>Math.round(SPY[k].g*(1+.18*age(0))),spyWait=()=>Math.max(0,Math.ceil((S.p[0].sw||0)-S.time)),pals=o=>bloc(o).filter(i=>i&&i!=o);
-const spyP=(k,a)=>Math.max(.2,Math.min(.9,.75+.08*(age(0)-age(a))-[0,.05,.12][S.level]-(S.time<(S.p[a].al||0)?.25:0)-(k=='split'?.1:0)));
+const spyP=(k,a)=>Math.max(.2,Math.min(.9,.75+.08*(age(0)-age(a))-[0,.05,.12][S.level]-(S.time<(S.p[a].al||0)?.25:0)-(k=='split'?(pals(a).length&&weak(a)<15?-.1:.1):0)));
 function sendSpy(k,a){if(S.p[a].out)return RN[a]+' elendi';if(ally(0,a))return'Müttefikine casus gönderemezsin';if(S.sp)return'Casusun zaten görevde';if(spyWait())return'Yeni casus '+spyWait()+' saniye sonra hazır';
  if(k=='split'&&!pals(a).length)return RN[a]+' kimseyle ittifakta değil';if(!pay(0,[0,spyCost(k)]))return'Casus için altının yetmiyor';
  S.sp={a,k,t:S.time+SPYT,g:spyCost(k)};S.p[0].sw=S.time+SPYW;snd('tap');return'Casusun '+RN[a]+' ülkesine sızıyor, '+SPYT+' saniye sonra haber gelir'}
@@ -406,17 +421,26 @@ function spyWork(){const{a,k,g}=S.sp,n=RN[a],p=S.p[a],home=S.c.find(c=>c.home==a
  if(d){d.hp=-1;return tell('Casusun '+n+' ülkesinin bir binasını yıktı: '+DN(d.k,age(a)),d.x,d.y)}c.wall=0;c.hp=Math.max(.05,c.hp-.35);dirty=true;tell('Casusun '+c.name+' surlarını havaya uçurdu',c.x,c.y)}
 /* müttefikleri bir şehre çağırır */
 function call(c){if(!c)return'Bir düşman şehrine dokun';if(!foes(c.o,0))return'Orası düşman değil';const L=bloc(0).filter(i=>i&&foes(c.o,i));if(!L.length)return'Müttefiklerin '+c.name+' ile savaşta değil';let n=0;
- for(const i of L){const m=S.ai[i],us=S.u.filter(u=>u.o==i);if(us.length<6)continue;m.goal=c.id;m.call=S.time+100;m.size=us.length;order(us,c.x,c.y);n+=us.length}if(!n)return'Müttefiklerinin ordusu şu an çok küçük';snd('horn');say('Müttefiklerin '+n+' birlikle '+c.name+' üzerine yürüyor')}
+ for(const i of L){const m=S.ai[i],us=S.u.filter(u=>u.o==i);if(us.length<6)continue;m.goal=c.id;m.call=S.time+100;m.size=us.length;order(us,c.x,c.y);like(i,0,4);n+=us.length}if(!n)return'Müttefiklerinin ordusu şu an çok küçük';snd('horn');say('Müttefiklerin '+n+' birlikle '+c.name+' üzerine yürüyor')}
 /* rakiplerin diplomasisi, birkaç saniyede bir */
 function aiDip(o){const A=alive(),p=S.p[o],real=i=>i||S.auto;if(p.out)return;const pw=A.map(power),avg=pw.reduce((a,b)=>a+b,0)/A.length;
- A.forEach((a,i)=>{if(a==o)return;const t=ally(o,a)?55:(peaceT(o,a)>0?14:common(o,a)?6:-14)-(pw[i]>avg*1.7?26:0);S.op[o][a]+=(t-S.op[o][a])*.035+(Math.random()-.5)*3});
- for(const a of bloc(o))if(a!=o&&(S.op[o][a]<-18||Math.random()<.0012*S.level)){leave(o);news(o,a==0||ally(0,a)?RN[o]+' ittifaktan ayrıldı':RN[o]+' ile '+RN[a]+' ittifakı bozuldu');if(!a)snd('lose');return}
+ chars();const top=boss(),out=i=>top>=0&&i!=top&&!ally(i,top);/* out: ezici ittifakın dışında kalan */
+ A.forEach((a,i)=>{if(a==o)return;const t=ally(o,a)?48-strain(o,a)*(a?1:.75):(peaceT(o,a)>0?14:out(o)&&out(a)?24:common(o,a)?6:-14)-(pw[i]>avg*1.7?26:0);S.op[o][a]+=(t-S.op[o][a])*.035+(Math.random()-.5)*3});
+ for(const a of bloc(o))if(a!=o){const age_=sinceT(o,a);if(age_<60)continue;
+  /* ara sıra çıkan anlaşmazlık */if(a&&Math.random()<.012&&S.op[o][a]<34){like(o,a,-12);like(a,o,-12);tense(o,a,Math.random()<.5?' sınır yüzünden atıştı':' ganimet yüzünden atıştı')}
+  else if(S.op[o][a]<13&&S.op[o][a]>=3)tense(o,a);
+  if(S.op[o][a]<3){const mine=a==0||ally(0,a);leave(o);news(o,mine?RN[o]+' ittifaktan ayrıldı, 25 saniye sonra savaş başlar':RN[o]+' ile '+RN[a]+' ittifakı bozuldu',null,null,mine);if(!a)snd('lose');return}}
  if(S.time<80)return;
- if(S.p.length>3)for(const a of A)if(a!=o&&real(a)&&fits(o,a)&&common(o,a)&&S.op[o][a]>6&&S.op[a][o]>6&&Math.random()<.1){join(o,a);if(!S.over)news(o,'İttifak kuruldu: '+bloc(o).map(i=>RN[i]).join(', '));return}
- const e=A.find(a=>a!=o&&real(a)&&foes(o,a)&&!ally(0,a)&&!ally(0,o)&&S.op[o][a]>-5&&S.op[a][o]>-5&&Math.random()<.03);if(e!=null&&A.length>3){setPeace(o,e,70);return}
+ if(S.p.length>3)for(const a of A)if(a!=o&&real(a)&&fits(o,a)&&common(o,a)&&sinceT(o,a)>150&&S.op[o][a]>6&&S.op[a][o]>6&&(top<0||!ally(o,top)&&!ally(a,top)&&o!=top&&a!=top)&&Math.random()<(out(o)&&out(a)?.2:.07)){join(o,a);if(!S.over)news(o,'İttifak kuruldu: '+bloc(o).map(i=>RN[i]).join(', '));return}
+ /* iki ülke ancak ikisinin de savaşacağı başka bir bilgisayar ülkesi kalıyorsa barışır, yoksa herkes yalnız sana döner */
+ const busy=(a,b)=>bloc(a).every(q=>A.some(i=>real(i)&&i!=b&&!ally(i,b)&&foes(q,i)));
+ const e=A.find(a=>a!=o&&real(a)&&foes(o,a)&&!ally(0,a)&&!ally(0,o)&&S.op[o][a]>-5&&S.op[a][o]>-5&&busy(o,a)&&busy(a,o)&&Math.random()<.03);if(e!=null&&A.length>3){setPeace(o,e,70);return}
  if(!o||S.off||S.auto||S.time<p.ta)return;const mine=army(o),us=armyB(0),near1=Math.min(...S.c.filter(c=>c.o==o).map(c=>Math.min(...S.c.filter(q=>q.o==0).map(q=>Math.hypot(q.x-c.x,q.y-c.y)))));
  const go=(k,g)=>{p.ta=S.time+130;offer(o,k,g)};
- if(!ally(0,o)&&fits(0,o)&&S.p.length>2&&common(0,o)&&S.op[o][0]>16&&Math.random()<.3)return go('ally');
+ if(ally(0,o)){if(sinceT(0,o)>70&&S.op[o][0]<30&&Math.random()<.15)go('share',40+25*age(0));return}
+ if(fits(0,o)&&S.p.length>2&&common(0,o)&&sinceT(0,o)>120&&S.op[o][0]>(out(0)&&out(o)?4:16)&&Math.random()<.3)return go('ally');
+ /* başka ülkelerin saldırısına uğrayan, seninle olan cepheyi kapatmak ister */
+ if(foes(0,o)&&S.time>120&&p.g>60&&S.op[o][0]>-45&&S.ai.some((q,i)=>i&&q.goal!=null&&S.c[q.goal].o==o)&&S.ai[o].def!=null&&Math.random()<.15)return go('peace',40+10*age(o));
  if(foes(0,o)&&S.time>150){if(mine+6<us&&p.g>90&&near1<420*MK&&Math.random()<.4)return go('peace',60+20*age(o));
   if(S.level&&armyB(o)>us*1.7+8&&near1<360*MK&&Math.random()<.25)return go('trib',70+35*age(0))}}
 function aiDef(o,cs){const F=S.c.filter(c=>c.o<NO&&foes(c.o,o)),g=c=>F.slice().sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0];if(!F.length)return;
@@ -461,9 +485,11 @@ function ai(o){
   else{const late=us.filter(u=>Math.hypot(goalX(u)-g.x,goalY(u)-g.y)>75);if(late.length>3)order(late,g.x,g.y)}return}
  if(S.time<(m.rest||0))return;
  const cx=us.reduce((s,u)=>s+u.x,0)/(us.length||1),cy=us.reduce((s,u)=>s+u.y,0)/(us.length||1);
- const w=c=>Math.min(Math.hypot(c.x-cx,c.y-cy),...mine.map(k=>Math.hypot(c.x-k.x,c.y-k.y)+30))+(c.o==NO?0:140+S.op[o][c.o]*.8)+(c.cap?120:0)-(S.ai.some((q,i)=>q.goal==c.id&&ally(i,o))?110:0);
+ const w=c=>Math.min(Math.hypot(c.x-cx,c.y-cy),...mine.map(k=>Math.hypot(c.x-k.x,c.y-k.y)+30))+(c.o==NO?0:140+S.op[o][c.o]*.8)+(c.cap?120:0)-(S.ai.some((q,i)=>q.goal==c.id&&ally(i,o))?[0,35,60][S.level]:0);
+ /* bir ülkeye aynı anda sınırlı sayıda ordu yürür: saldıranların toplamı zaten yetiyorsa ya da sıra doluysa başka hedef aranır */
+ const full={},crowd=v=>{if(v==NO)return false;if(full[v]==null){const L=S.ai.map((q,i)=>i).filter(i=>i!=o&&!S.p[i].out&&S.ai[i].goal!=null&&S.c[S.ai[i].goal].o==v),n=L.reduce((t,i)=>t+army(i),0);full[v]=L.length>=[1,2,3][S.level]||L.length>0&&n+us.length>army(v)*[1,2.2,2.7][S.level]}return full[v]};
  /* maçın başında senin başkentine yürümezler */
- const g=S.c.filter(c=>foes(c.o,o)&&!radAt(c.x,c.y,20)&&!(c.cap&&c.o==0&&!S.auto&&S.time<[330,240,140][S.level])).map(c=>[c,w(c)]).sort((a,b)=>a[1]-b[1])[0]?.[0];
+ const g=S.c.filter(c=>foes(c.o,o)&&!radAt(c.x,c.y,20)&&!crowd(c.o)&&!(c.cap&&c.o==0&&!S.auto&&S.time<[330,240,140][S.level])).map(c=>[c,w(c)]).sort((a,b)=>a[1]-b[1])[0]?.[0];
  if(!g)return;const guard=foe.filter(u=>Math.hypot(u.x-g.x,u.y-g.y)<130).length;
  const need=g.o==NO?9+Math.min(5,mine.length):Math.max(g.cap?42:15,guard+6)+2*g.wall+S.d.filter(d=>d.o==g.o&&Math.hypot(d.x-g.x,d.y-g.y)<130).length*1.5;
  if(us.length>=Math.min(need,popCap(o)*.8)){m.goal=g.id;m.size=us.length;order(us,g.x,g.y);if(!g.o)news(o,RN[o]+' '+us.length+' birlikle '+g.name+' üzerine geliyor',g.x,g.y,1)}
@@ -525,7 +551,7 @@ function step(dt){tick++;
  S.u=S.u.filter(u=>{if(u.hp>0)return true;fx.push({x:u.x,y:u.y,t:0,o:u.o,l:.6,die:1,burn:u.burn})});
  for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<f.l);
 }
-function take(c,o){const was=c.o;if(was<NO){like(was,o,-26);for(const i of alive())if(i!=o&&i!=was)like(i,o,foes(i,was)?6:ally(i,was)?-10:-1)}if(!o||!was)snd(o?'lose':'win');c.o=o;c.hp=.4;c.q=[];c.qt=0;c.farm=Math.max(0,c.farm-1);c.market=Math.max(0,c.market-1);c.wall=0;c.hit=S.time;c.lt=o?null:c.id%3;dirty=true;
+function take(c,o){const was=c.o;if(was<NO){like(was,o,-26);chars();for(const i of alive())if(i!=o&&i!=was){if(i&&ally(i,o)&&S.ai[i].goal==c.id&&!S.ai[i].call){/* müttefikin göz koyduğu şehri kapan, onu kızdırır */like(i,o,S.ch[i]==1?-20:-12);if(o)tense(i,o,', '+c.name+' yüzünden atıştı')}else like(i,o,foes(i,was)?6:ally(i,was)?-10:-1)}}if(!o||!was)snd(o?'lose':'win');c.o=o;c.hp=.4;c.q=[];c.qt=0;c.farm=Math.max(0,c.farm-1);c.market=Math.max(0,c.market-1);c.wall=0;c.hit=S.time;c.lt=o?null:c.id%3;dirty=true;
  if(o==0){sel=c.id;news(0,c.name+' artık senin'+(M.rare[c.id]?', '+RARE[M.rare[c.id]][0]+' geliyor':''),c.x,c.y)}else news(o,was==0?c.name+' düştü, '+RN[o]+' aldı':RN[o]+' '+c.name+' şehrini aldı',c.x,c.y,was==0);if(was==0){if(sel==c.id)sel=(S.c.find(q=>q.o==0)||c).id}
  if(was<NO&&c.home==was){c.home=-1;if(c.tmp){c.cap=false;c.tmp=0}
   /* başkenti düşen ülke yok olmaz: kalan en güvenli şehrini başkent yapar ve savaşı sürdürür */
@@ -825,15 +851,15 @@ $('oy').onclick=()=>act(answer(true));$('on').onclick=()=>act(answer(false));
 /* diplomasi ekranı: oyun durur, ülkeye dokununca seçenekleri açılır */
 let dipO=0,dipT='',dipS=false;/* dipS: casus görevleri açık */
 const mood=v=>v>55?'Dost':v>22?'Sıcak':v>-12?'Çekimser':v>-45?'Soğuk':'Öfkeli';
-function diplo(){inMenu=false;running=false;drag=null;mode=null;ties();const R=rivals();if(!R.includes(dipO))dipO=S.off?S.off.o:R.slice().sort((a,b)=>S.op[b][0]-S.op[a][0])[0];const v=$('veil');v.hidden=false;const mb=bloc(0);
+function diplo(){inMenu=false;running=false;drag=null;mode=null;ties();chars();const R=rivals();if(!R.includes(dipO))dipO=S.off?S.off.o:R.slice().sort((a,b)=>S.op[b][0]-S.op[a][0])[0];const v=$('veil');v.hidden=false;const mb=bloc(0);
  const st=o=>ally(0,o)?['Müttefik','a']:peaceT(0,o)>0?['Barış '+Math.ceil(peaceT(0,o))+' sn','p']:['Savaş','w'],others=o=>bloc(o).filter(i=>i&&i!=o),b=(k,t,u,no)=>`<button data-k="${k}"${no?' class="no"':''}>${t}<small>${u}</small></button>`;
  const sw=S.sp?'casusun görevde':spyWait()?spyWait()+' sn bekle':'';
  const spies=o=>Object.keys(SPY).map(k=>{const no=k=='split'&&!pals(o).length;return b('s_'+k,SPY[k].name,no?'ittifakı yok':sw||spyCost(k)+' altın, şans %'+Math.round(spyP(k,o)*100),no||sw||S.p[0].g<spyCost(k))}).join('')+b('nospy','Geri','diğer seçenekler');
  const acts=o=>{if(dipS&&!ally(0,o))return spies(o);const p=S.p[o],w=Math.ceil(p.ask-S.time),wt=w>0?w+' sn bekle':'';return ally(0,o)?b('call','Birlikte saldır','şehir seç')+b('gift','Hediye ver',GIFT+' altın',S.p[0].g<GIFT)+b('leave','İttifaktan ayrıl','güven düşer')
-  :(foes(0,o)?b('peace','Barış iste',wt||FEE()+' altın',w>0||S.p[0].g<FEE()):b('war','Savaş aç','barışı bozar'))+(S.p.length>2?b('ally','İttifak kur',wt||(fits(0,o)?S.op[o][0]>=need(o)?'kabul eder':'güven az':'ittifak dolu'),w>0||!fits(0,o)||S.op[o][0]<need(o)):'')+b('gift','Hediye ver',GIFT+' altın',S.p[0].g<GIFT)+b('trib','Haraç iste',wt||(power(0)<power(o)*1.7?'güçlü olmalısın':'senden korkuyor'),w>0||power(0)<power(o)*1.7)+b('spy','Casus gönder',sw||(pals(o).length?'ittifakını boz, altın çal':'altın çal, sabotaj yap'))};
- $('card').innerHTML=`<h2>Diplomasi</h2><p class="dn">${dipT||(mb.length>1?'İttifakın: '+mb.map(i=>RN[i]).join(', ')+'. ':'')+(S.p.length>2?'En çok '+maxBloc()+' ülke ittifak kurabilir. Ayakta yalnız ittifakın kalırsa birlikte kazanırsınız.':'Tek rakiple yalnız barış yapılabilir.')}</p>`
+  :(foes(0,o)?b('peace','Barış iste',wt||FEE()+' altın',w>0||S.p[0].g<FEE()):b('war','Savaş aç','barışı bozar'))+(S.p.length>2?b('ally','İttifak kur',wt||(canAlly(o)?willAlly(o)?luring(o)?'taraf değiştirir':'kabul eder':S.op[o][0]<need(o)?'güven az':'müttefikine bağlı':'ittifak dolu'),w>0||!canAlly(o)||!willAlly(o)):'')+b('gift','Hediye ver',GIFT+' altın',S.p[0].g<GIFT)+b('trib','Haraç iste',wt||(power(0)<power(o)*1.7?'güçlü olmalısın':'senden korkuyor'),w>0||power(0)<power(o)*1.7)+b('spy','Casus gönder',sw||(pals(o).length?'ittifakını boz, altın çal':'altın çal, sabotaj yap'))};
+ $('card').innerHTML=`<h2>Diplomasi</h2><p class="dn">${dipT||(mb.length>1?'İttifakın: '+mb.map(i=>RN[i]).join(', ')+'. ':'')+(S.p.length>2?'En çok '+maxBloc()+' ülke ittifak kurabilir. İttifaklar zamanla gevşer: gergin olanın arasını hediye ya da casusla aç, kendi müttefikini hoş tut.':'Tek rakiple yalnız barış yapılabilir.')}</p>`
  +(S.off?`<div class="of"><b>${offText(S.off)}</b><span><button id="dy">Kabul et</button><button id="dn">Reddet</button></span></div>`:'')
- +`<div id="dip">${R.map(o=>{const[t,c]=st(o),q=others(o);return`<div class="${o==dipO?'on':''}"><button class="r" data-o="${o}" aria-expanded="${o==dipO}"><i style="background:${COL[o]}"></i><span><b>${RN[o]}</b><small>${S.c.filter(c=>c.o==o).length} şehir, ${army(o)} birlik, ${AGES[age(o)]}</small>${q.length?`<small>Müttefiki: ${q.map(i=>RN[i]).join(', ')}</small>`:''}</span><em class="${c}">${t}<small>${mood(S.op[o][0])}</small></em></button>${o==dipO?`<div class="ac" data-o="${o}">${acts(o)}</div>`:''}</div>`}).join('')}</div><button class="go" id="cont">Oyuna dön</button>`;
+ +`<div id="dip">${R.map(o=>{const[t,c]=st(o),q=others(o);return`<div class="${o==dipO?'on':''}"><button class="r" data-o="${o}" aria-expanded="${o==dipO}"><i style="background:${COL[o]}"></i><span><b>${RN[o]}</b><small>${S.c.filter(c=>c.o==o).length} şehir, ${army(o)} birlik, ${AGES[age(o)]}</small><small>${CH[S.ch[o]]}: ${CHT[S.ch[o]]}</small>${q.length?`<small>Müttefiki: ${q.map(i=>RN[i]+(bond(o,i)<15?' (gergin)':bond(o,i)>34?' (sağlam)':'')).join(', ')}</small>`:''}</span><em class="${c}">${t}<small>${mood(S.op[o][0])}</small></em></button>${o==dipO?`<div class="ac" data-o="${o}">${acts(o)}</div>`:''}</div>`}).join('')}</div><button class="go" id="cont">Oyuna dön</button>`;
  dipT='';$('cont').onclick=play;if(S.off){$('dy').onclick=()=>{dipT=answer(true)||'';S.over||diplo()};$('dn').onclick=()=>{dipT=answer(false)||'';diplo()}}
  $('dip').onclick=e=>{const k=e.target.closest('[data-k]'),q=e.target.closest('.r');if(k){const o=+k.parentNode.dataset.o,a=k.dataset.k;if(a=='call'){play();mode='call';hover=null;selA.clear();selD=null;panel();return say('Müttefiklerin nereye saldırsın? Düşman şehrine dokun')}if(a=='spy'||a=='nospy')dipS=a=='spy';else if(a[1]=='_')dipT=sendSpy(a.slice(2),o);else dipT=ask(o,a)||'';panel();if(!S.over)diplo()}else if(q){dipO=+q.dataset.o;dipS=false;const y=v.scrollTop;diplo();v.scrollTop=y}}}
 $('all').onclick=()=>{const us=S.u.filter(u=>u.o==0);if(selA.size==us.length)selA.clear();else if(us.length)return pickArmy(us);panel()};
@@ -863,7 +889,7 @@ cv.onpointerup=e=>{if(lift(e))return;if(!drag||e.pointerId!=drag.id)return;const
 addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();if('12345'.includes(k))$('t'+(k-1)).click();else if(k=='a')$('all').click();else if(k=='escape'&&(mode||selA.size)){mode=null;selA.clear();panel()}else if(k=='p'||k=='escape')$('pause').click()});
 function menu(){
  const v=$('veil'),o=S&&S.over,live=S&&!o&&S.time>0;v.hidden=false;
- $('card').innerHTML=(o?`<h2>${o.o?'Yenildin':'Zafer senin'}</h2><p>${o.why} Maç ${(S.time/60|0)} dk ${(S.time%60|0)} sn sürdü.</p>`:`<h1>${live?'Duraklatıldı':'Çağ ve Sınır'}</h1><p>Ordunun bayrağına dokun, sonra hedefe dokun. Haritada tek bir düşman unsuru kalmayınca kazanırsın.</p><details><summary>Nasıl oynanır?</summary><ul><li><b>Ordu:</b> Her ordunun üstünde bayrağı var. Rengi ülkeyi, sayısı askeri, simgesi türünü gösterir. Oklar kimin nereye yürüdüğünü çizer, sana gelenler kalındır.</li><li><b>Yürütmek:</b> Kendi bayrağına dokun, sonra gidilecek yere dokun. Sürüklemek de olur.</li><li><b>Sıradaki iş:</b> Panelin üstündeki sarı düğme en gerekli işi tek dokunuşla yapar.</li><li><b>Üstünlük:</b> Yaya atlıyı, atlı okçuyu, okçu yayayı yener.</li><li><b>Kuşatma:</b> Mancınık ve toplar duvarı yıkar, şehre yaya, okçu ya da atlı girer.</li><li><b>İkmal:</b> Düşman toprağında ordun erir. İkmal arabası yanındakileri korur.</li><li><b>Ekonomi:</b> Halk tarlayı ve pazarı kendisi kurar. Bina sekmesinden kapatabilirsin.</li><li><b>Özel kaynak:</b> Adının yanında renkli nokta olan şehirler ipek, tuz, demir ya da yılkı verir.</li><li><b>Arazi:</b> Dağ yavaşlatır ama korur, göl geçilmez, nehri köprüden geç.</li><li><b>Zafer:</b> Süre sınırı yok. Başkenti düşen ülke başka şehre taşınır; bütün şehirleri, askerleri, savunma binaları ve uçakları yok olunca elenir. Soldaki “Kalan düşman” sayısına dokununca en yakın düşmana gidersin.</li><li><b>İleri çağlar:</b> Sanayi’de hava alanı, Modern’de roket üssü (en çok üç), atom ve hidrojen bombası açılır.</li><li><b>Hidrojen bombası:</b> Atomdan geniş alanı vurur. Bölge 30 saniye radyasyonlu kalır, giren herkesin canı azalır, senin askerinin de.</li><li><b>Diplomasi:</b> Barış yap, hediye gönder, ittifak kur. Müttefikler düşman sayılmaz.</li><li><b>Casus:</b> Diplomasi’de bir ülkeye dokun, casus gönder. İttifakını bozar, altın çalar ya da sabotaj yapar. Yakalanırsa o ülke sana kızar.</li></ul></details>`)
+ $('card').innerHTML=(o?`<h2>${o.o?'Yenildin':'Zafer senin'}</h2><p>${o.why} Maç ${(S.time/60|0)} dk ${(S.time%60|0)} sn sürdü.</p>`:`<h1>${live?'Duraklatıldı':'Çağ ve Sınır'}</h1><p>Ordunun bayrağına dokun, sonra hedefe dokun. Haritada tek bir düşman unsuru kalmayınca kazanırsın.</p><details><summary>Nasıl oynanır?</summary><ul><li><b>Ordu:</b> Her ordunun üstünde bayrağı var. Rengi ülkeyi, sayısı askeri, simgesi türünü gösterir. Oklar kimin nereye yürüdüğünü çizer, sana gelenler kalındır.</li><li><b>Yürütmek:</b> Kendi bayrağına dokun, sonra gidilecek yere dokun. Sürüklemek de olur.</li><li><b>Sıradaki iş:</b> Panelin üstündeki sarı düğme en gerekli işi tek dokunuşla yapar.</li><li><b>Üstünlük:</b> Yaya atlıyı, atlı okçuyu, okçu yayayı yener.</li><li><b>Kuşatma:</b> Mancınık ve toplar duvarı yıkar, şehre yaya, okçu ya da atlı girer.</li><li><b>İkmal:</b> Düşman toprağında ordun erir. İkmal arabası yanındakileri korur.</li><li><b>Ekonomi:</b> Halk tarlayı ve pazarı kendisi kurar. Bina sekmesinden kapatabilirsin.</li><li><b>Özel kaynak:</b> Adının yanında renkli nokta olan şehirler ipek, tuz, demir ya da yılkı verir.</li><li><b>Arazi:</b> Dağ yavaşlatır ama korur, göl geçilmez, nehri köprüden geç.</li><li><b>Zafer:</b> Süre sınırı yok. Başkenti düşen ülke başka şehre taşınır; bütün şehirleri, askerleri, savunma binaları ve uçakları yok olunca elenir. Soldaki “Kalan düşman” sayısına dokununca en yakın düşmana gidersin.</li><li><b>İleri çağlar:</b> Sanayi’de hava alanı, Modern’de roket üssü (en çok üç), atom ve hidrojen bombası açılır.</li><li><b>Hidrojen bombası:</b> Atomdan geniş alanı vurur. Bölge 30 saniye radyasyonlu kalır, giren herkesin canı azalır, senin askerinin de.</li><li><b>Diplomasi:</b> Barış yap, hediye gönder, ittifak kur. Müttefikler düşman sayılmaz.</li><li><b>Değişen ittifaklar:</b> Her ülkenin bir huyu var. Uzun süren ve çok güçlenen ittifaklarda kavga çıkar, üyeler ayrılıp birbirine düşer. Karşı ittifaktan birine hediye verirsen müttefikleri ondan kuşkulanır, sana yeterince güvenirse tarafına geçer. Kendi müttefikin de soğuyabilir.</li><li><b>Casus:</b> Diplomasi’de bir ülkeye dokun, casus gönder. İttifakını bozar, altın çalar ya da sabotaj yapar. Yakalanırsa o ülke sana kızar.</li></ul></details>`)
  +(live?'<button class="go" id="cont">Devam et</button>':'')+`<div class="pick" id="maps">${ORDER.map(i=>`<button data-l="${i}" aria-pressed="${i==mapNo}"><canvas width="92" height="140"></canvas>${MAPS[i].name}</button>`).join('')}</div><p id="note">${MAPS[mapNo].note}</p><p class="lb">Rakip sayısı</p><div class="pick" id="riv">${[1,2,3,4,5,6,7].map(n=>`<button data-l="${n}" aria-pressed="${n==rivalN}" aria-label="${n} rakip">${n}</button>`).join('')}</div><div class="pick" id="lev">${['Kolay','Normal','Zor'].map((n,i)=>`<button data-l="${i}" aria-pressed="${i==level}">${n}</button>`).join('')}</div><button class="${live?'':'go'}" id="new">${live?'Baştan başla':o?'Yeniden oyna':'Oyuna başla'}</button><div class="lnk"><button id="mute">${mute?'Sesi aç':'Sesi kapat'}</button><button id="upd"${reg?'':' hidden'}>Güncellemeyi denetle</button></div><p id="off">Sürüm ${VER}${offline?' · '+offline:''}</p><p style="font-size:12px;opacity:.75;margin:0;text-align:center">Sesler: 0 A.D. (Wildfire Games), MegaGlest, UFO: Alien Invasion · <a href="SES-LISANS.txt" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 3.0</a></p>`;
  const pics_=()=>{for(const b of $('maps').children)mapPic(b.firstChild,MAPS[+b.dataset.l],rivalN,92)};pics_();
  $('lev').onclick=e=>{const b=e.target.closest('button');if(b){level=+b.dataset.l;for(const q of $('lev').children)q.setAttribute('aria-pressed',q==b)}};
