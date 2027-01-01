@@ -1,8 +1,8 @@
 // Oyunu güncellediğinde numarayı artır. Aynı numara index.html içinde da var: VER, grafik.js?v= ve ses.js?v=
-const V='cag-ve-sinir-v18';
+const V='cag-ve-sinir-v19';
 /* KEEP hiç değişmeyen dosyalar: telefonda varsa eski kayıttan alınır, zayıf internette güncelleme hızlı iner. Biri değişirse adını değiştir */
 /* CORE inmezse kurulum olmaz. REST inmezse oyun yine kurulur, eksik dosya sonra internetten gelir */
-const CORE=["./", "three.min.js", "haritalar.js?v=18", "grafik.js?v=18", "ses.js?v=18"];
+const CORE=["./", "three.min.js", "haritalar.js?v=19", "grafik.js?v=19", "ses.js?v=19"];
 const REST=["sesler-16.bin", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "alegreya-sans-latin-ext-500-normal.woff2", "alegreya-sans-latin-500-normal.woff2", "alegreya-sans-latin-ext-700-normal.woff2", "alegreya-sans-latin-700-normal.woff2", "alegreya-sans-latin-ext-800-normal.woff2", "alegreya-sans-latin-800-normal.woff2", "grenze-latin-ext-800-normal.woff2", "grenze-latin-800-normal.woff2"];
 const KEEP=f=>f=='three.min.js'||REST.includes(f);
 const put=async(c,f)=>{const o=KEEP(f)&&await caches.match(f);if(o)return c.put(f,o);await c.add(new Request(f,{cache:'reload'}))};
