@@ -10,8 +10,9 @@ Rise of Nations'tan (2003) ilham alan, telefonda oynanan özgün bir gerçek zam
 
 | Dosya | Görevi |
 |---|---|
-| `index.html` | Kurallar, rakip, ses, ekranlar ve yedek 2B çizim |
+| `index.html` | Kurallar, rakip, ekranlar ve yedek 2B çizim |
 | `grafik.js` | 3B görüntü: arazi, deniz, şehirler, askerler, efektler, kamera |
+| `ses.js` | Bütün sesler: silahlar, patlamalar, roketler, savaş uğultusu |
 | `three.min.js` | 3B çizim kütüphanesi (three.js, MIT lisansı). Değiştirilmez |
 | `sw.js` | Oyunu telefona kaydeder, internetsiz çalıştırır |
 | `manifest.webmanifest` | Uygulama adı, simgesi, tam ekran ayarı |
@@ -22,8 +23,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 
 ## Güncelleme nasıl yapılır
 
-1. `index.html` veya `grafik.js` değiştirilir.
-2. Sürüm numarası üç yerde birden artırılır (13 yerine 14): `sw.js` içinde `cag-ve-sinir-v13`, `sw.js` ve `index.html` içinde `grafik.js?v=13`, `index.html` içinde `const VER=13`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+1. `index.html`, `grafik.js` veya `ses.js` değiştirilir.
+2. Sürüm numarası her yerde birden artırılır (14 yerine 15): `sw.js` içinde `cag-ve-sinir-v14`, `sw.js` ve `index.html` içinde `grafik.js?v=14` ve `ses.js?v=14`, `index.html` içinde `const VER=14`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -79,7 +80,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `step`: oyunun her anındaki hesaplar
 - `draw3`: 3B görüntünün üstündeki yazılar ve can çubukları
 - `bake`, `city`, `unit`, `draw`: yedek 2B çizimler
-- `snd`: sesler
+- `snd`: arayüz sesleri (dokunma, altın, boru). Savaş sesleri `ses.js` içinde
 - `menu`, `panel`, `choose`: ekranlar
 - `window.cagTest.sim(zorluk, saniye, harita, rakip)`: bilgisayarı kendisiyle oynatıp dengeyi dener
 
@@ -104,6 +105,14 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - Oyun kurallarına dokunmaz, yalnızca `S` durumunu okur.
 - Telefon yavaş kalırsa kalite kendiliğinden düşer (dört kademe) ve `cag-kalite-12` adıyla hatırlanır. WebGL yoksa eski 2B çizim çalışır; adresin sonuna `?2b` yazınca da 2B açılır.
 
+## Sesler (`ses.js`, sürüm 14)
+
+- Ses dosyası yoktur. Dalgalar menüdeyken parça parça hesaplanır (`B` listesi: ad, düzey, üretici), oyunda yalnızca çalınır. Yankı dalganın içine işlenmiştir.
+- `hit`: `fx` listesindeki atışı silaha ve çağa göre sese çevirir (kılıç, yay, mancınık, tüfek, makineli, top, roketatar, bomba). `frame`: roket kalkışı, düşen bombanın ıslığı, uçak geçişi ve savaş uğultusu.
+- Uzaktaki ses kısılır, yakınlaşınca artar, sağdaki sağdan gelir (`hear`, `side`).
+- Hız: aynı anda en çok 18 ses (`MAX`), küçük sesler 12'de durur. Aynı tür sesler arasında en az `GAP` saniye vardır. Kalabalık savaşın sesini iki döngü taşır (`melee`, `guns`).
+- `body`: küçük hoparlör kalın sesi veremediği için patlamaya orta ton ekler.
+
 ## Hız (sürüm 12)
 
 - `steer`: ordu ortak hedefin (`gx`, `gy`) yol haritasını izler. Her askerin dizilişteki kendi yeri için ayrı `field` hesaplatma: 150 askerlik yürüyüşte adım başına 47 ms'den 0,5 ms'ye bununla indi.
@@ -117,7 +126,7 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - 3B sürümün iPhone 11 üzerindeki akıcılığı henüz gerçek telefonda ölçülmedi.
 - Çok oyunculu mod yok, rakipler bilgisayar.
 - Denge yalnızca bilgisayarın kendisiyle oynadığı maçlarla ayarlandı.
-- Sesler kulakla denenmedi.
+- Sesler ölçülerek denendi (düzey, patlama, aynı anda çalan ses sayısı), gerçek iPad'de kulakla denenmedi.
 
 ## Sıradaki fikirler
 
