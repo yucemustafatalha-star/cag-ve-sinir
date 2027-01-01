@@ -48,8 +48,16 @@ const whistle=()=>{const a=sweep(1.3,t=>2100-1250*Math.pow(t/1.3,1.4)+14*Math.si
 const siren=()=>{const F=t=>t<1.5?170+290*(1-Math.exp(-t*2.3)):t<3?452:452*Math.exp(-(t-3)*.42),A=t=>Math.min(1,t*3)*cl((5-t)/1.4),o=mk(5,()=>0);for(const[m,g]of[[1,1],[1.2,.8]]){let p=0;add(o,mk(5,t=>{p+=F(t)*m/SR;const q=p*TAU;return(Math.sin(q)+.5*Math.sin(2*q)+.34*Math.sin(3*q)+.2*Math.sin(4*q)+.12*Math.sin(6*q))*A(t)*g}))}return echo(lp(o,2600),.4,1.2,1600)};
 const prop=()=>{let p=0;const g=t=>Math.exp(-((t-1.9)**2)/.9),d=t=>1+.13*Math.tanh((1.9-t)*2.2),a=mk(4,t=>{p+=78*d(t)/SR;const q=p%1;return(Math.exp(-q*7)*2-.3+.4*Math.sin(TAU*p*3)+rn()*.25)*g(t)});return tail(drive(lp(a,t=>700+1700*g(t)),1.5),.3)};
 const jet=()=>{const g=t=>t<1.5?Math.exp(-((t-1.5)**2)/.28):Math.exp(-((t-1.5)**2)/1.5),a=env(bp(noise(4),t=>1500-950*cl((t-1)/1.4),.9),g);add(a,env(lp(noise(4),t=>300+900*g(t)),g),2.2);add(a,sweep(4,t=>2700-1300*cl((t-1)/1.3),t=>g(t)*.1));return tail(drive(a,1.6),.4)};
-/* insan sesi: bağıran asker */
-const shout=(f,len,o)=>{let p=0;const v=mk(len,t=>{p+=f*(1+.16*Math.sin(Math.PI*cl(t/len))+.02*Math.sin(t*38))/SR;return p%1*2-1+rn()*.35}),a=bp(v.slice(),o?560:760,5);add(a,bp(v.slice(),o?950:1250,6),.8);add(a,bp(v,2600,6),.3);return env(a,t=>Math.min(1,t*16)*cl((len-t)*7))};
+/* insan sesi: boğazı yırtılırcasına bağıran asker. f perde, k söz: 0 "haaa", 1 "hurraa", 2 "hey!", 3 vurulan asker.
+   Ses telleri (düzensiz, hırıltılı testere dişi) ağız boşluğunun dört tınısından geçer, tınılar söze göre kayar */
+const yell=(f,len,k)=>{let p=0,j=0,g=0;const ur=.24,rr=.1,U=t=>k==1?cl((t-ur)/.1):1,pit=t=>{const u=t/len;return k==3?1.12-.5*u:k==2?.9+.35*Math.sin(Math.PI*cl(u*1.15)):.78+.34*cl(t/.28)-.26*cl((u-.72)/.28)},rough=45+Math.random()*30,
+ v=mk(len,t=>{j+=rn()*.02-j*.02;g+=(rn()-g)*.25;p+=f*pit(t)*(1+j*.12+.018*Math.sin(t*36))/SR;const q=p%1;return((q<.62?q/.62:1-(q-.62)/.19)*1.1-.45)*(1+.42*Math.sin(TAU*rough*t+2*j))+g*.5*(t<.09&&k!=1?3:.7)}),
+ w=(a,b)=>t=>mix(a,b,U(t)),e=k==2?t=>cl((t-.1)/(len-.1)):()=>0,o=mk(len,()=>0),T=.93+Math.random()*.16;
+ for(const[F,q,G]of[[t=>T*(k==2?mix(720,480,e(t)):w(420,880)(t)),5,1],[t=>T*(k==2?mix(1700,2050,e(t)):w(950,1380)(t)),7,.95],[()=>2750*T,8,.75],[()=>3650*T,8,.5]])add(o,bp(v.slice(),F,q),G);
+ env(o,t=>Math.min(1,t*(k==1?22:14))*Math.pow(cl((len-t)/(k==3?len*.8:.28)),1.2)*(k==1&&t>ur-rr&&t<ur+.04?.45+.4*Math.sin(TAU*27*t):1));return drive(norm(o,1),2.2)};
+/* bir ağızdan bağıran bölük: n asker, her biri az farklı perdede ve anda */
+const pitch=(a,r)=>{const o=new Float32Array(a.length/r|0);for(let i=0;i<o.length;i++){const q=i*r,j=q|0;o[i]=mix(a[j],a[j+1]||0,q-j)}return o};
+const crowd=(n,len,k,far)=>{const V=[215,250,285,190,320,265].slice(0,Math.min(6,n)).map(f=>yell(f,len*(.85+Math.random()*.2),k)),o=mk(len+.45,()=>0);for(let i=0;i<n;i++)add(o,pitch(V[i%V.length],.9+Math.random()*.22),.45+Math.random()*.55,Math.pow(Math.random(),1.6)*.32);return echo(hp(o,200),far,.8,2400)};
 /* boru ve davul */
 const brass=(f,len)=>{let p=0;return mk(len,t=>{const e=Math.min(1,t*14)*cl((len-t)*9),b=e*(.75+.25*Math.exp(-t*5));p+=f*(1-.03*Math.exp(-t*40)+.004*Math.sin(t*33))/SR;let v=0;for(let n=1;n<10;n++)v+=Math.sin(TAU*p*n)*Math.pow(b*.78,n-1);return v*e*.4})};
 const tune=(L,len)=>{const o=mk(len,()=>0);for(const[f,at,d,g=1]of L)add(o,brass(f,d),g,at);return echo(o,.28,1,2200)};
@@ -69,9 +77,10 @@ const B={tap:[.3,()=>ring([[520,0],[780,.012]],.16,30)],coin:[.3,()=>ring([[1318
  cannon0:[.95,()=>cannon(0)],cannon1:[.95,()=>cannon(1)],boom0:[.95,()=>blast(1,85,3200,22)],boom1:[.95,()=>blast(1.2,70,2500,28)],boom2:[.95,()=>blast(.9,100,3900,18)],big0:[1,()=>blast(2.1,58,3000,50)],big1:[1,()=>blast(2.3,52,2400,60)],
  fall0:[.85,collapse],rpg0:[.7,()=>rocket(1,.12,900)],rpg1:[.7,()=>rocket(1.15,.16,760)],cruise0:[.9,()=>rocket(3,.5,620)],lift0:[1,()=>rocket(6,2.1,430)],
  whistle0:[.6,whistle],siren:[.5,siren],prop0:[.8,prop],jet0:[.85,jet],nuke0:[1,nuke],
- cry0:[.5,()=>shout(150,.8)],cry1:[.5,()=>shout(185,.65,1)],cry2:[.5,()=>shout(128,.9,1)],cry3:[.5,()=>shout(215,.55)],
- melee:[.8,()=>loopOf(['blade0','blade1','blade2','blade3','cry0','cry1','cry2','cry3','cry0','cry1','cry2','cry3'],110,2100)],
- guns:[.8,()=>loopOf(['musket0','musket1','musket2','mg0','mg1','boom0','cannon0','cry1','cry3'],46,1000)]};
+ cry0:[.6,()=>crowd(3,.9,0,.2)],cry1:[.6,()=>crowd(4,.55,2,.2)],cry2:[.6,()=>crowd(3,1.1,1,.2)],cry3:[.6,()=>crowd(2,.75,0,.2)],ouch0:[.5,()=>echo(yell(230,.5,3),.15,.4)],ouch1:[.5,()=>echo(yell(190,.6,3),.15,.4)],
+ /* hücum: bütün ordunun narası */charge0:[.8,()=>crowd(26,2.5,1,.35)],charge1:[.8,()=>crowd(26,2.3,0,.35)],
+ melee:[.8,()=>loopOf(['blade0','blade1','blade2','blade3','cry0','cry1','cry2','cry3','cry0','cry3','charge0','charge1'],100,2800)],
+ guns:[.8,()=>loopOf(['musket0','musket1','musket2','mg0','mg1','boom0','cannon0','cry0','cry2','charge0','charge1'],46,1500)]};
 const kinds={};for(const k in B)(kinds[k.replace(/\d$/,'')]=kinds[k.replace(/\d$/,'')]||[]).push(k);
 const todo=Object.keys(B);let busy=false;
 function build(){const t=performance.now();do if(make())return;while(performance.now()-t<15);setTimeout(build,16)}
@@ -83,7 +92,7 @@ function load(k){if(!ac||buf[k]||!raw[k])return;const b=ac.createBuffer(1,raw[k]
 /* ---------- karıştırıcı ---------- */
 let ac=null,out,war,amb={},mute=false,live=0;const last={},ear={x:0,y:0,rx:1,ry:0,R:500,v:1};
 const MAX=18,/* aynı anda en çok ses. Kalabalık savaşta küçük sesler MAX-6'da durur, patlamaya yer kalır */
- GAP={blade:.07,bow:.1,musket:.06,mg:.13,rpg:.12,cannon:.1,sling:.15,stone:.12,boom:.09,big:.12,fall:.25,cry:.5,cruise:.05,whistle:.1,prop:.5,jet:.5,horn:2.5,nuke:.3},BIG={big:1,nuke:1,lift:1,cruise:1,siren:1,fall:1,boom:1,horn:1,win:1,lose:1,tap:1,coin:1,drum:1,whistle:1};
+ GAP={blade:.07,bow:.1,musket:.06,mg:.13,rpg:.12,cannon:.1,sling:.15,stone:.12,boom:.09,big:.12,fall:.25,cry:.45,ouch:.3,charge:9,cruise:.05,whistle:.1,prop:.5,jet:.5,horn:2.5,nuke:.3},BIG={big:1,nuke:1,lift:1,cruise:1,siren:1,fall:1,boom:1,horn:1,win:1,lose:1,tap:1,coin:1,drum:1,whistle:1,charge:1};
 function wake(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=mute?0:.9;const c=ac.createDynamicsCompressor();c.threshold.value=-16;c.knee.value=14;c.ratio.value=5;c.attack.value=.004;c.release.value=.22;war=ac.createGain();war.connect(out);out.connect(c);c.connect(ac.destination);for(const k in raw)load(k);if(!todo.length)for(const k in raw)delete raw[k]}if(ac.state!='running')ac.resume().catch(()=>{})}catch{}}
 /* v ses, p sağ sol (-1..1), at gecikme, r hız. UI sesleri doğrudan out'a, savaş sesleri war'a gider */
 function play(k,v=1,p=0,at=0,r=1,ui){if(mute||!ac||ac.state!='running'||v<.03)return false;const t=ac.currentTime+at,L=kinds[k];if(!L||last[k]!=null&&Math.abs(t-last[k])<(GAP[k]||0)||live>=(BIG[k]?MAX:MAX-6))return false;const b=buf[L[Math.random()*L.length|0]];if(!b)return false;last[k]=t;
@@ -98,16 +107,17 @@ function hit(f,age){const{x,y}=f,g=age(f.o),X=f.X??x,Y=f.Y??y;
  if(f.txt||f.ping)return;
  if(f.nuke){const t=ac.currentTime,G=war.gain;play('nuke',Math.max(.75,hear(x,y)),side(x,y)*.4,0,f.nuke>1?.82:1);/* öbür sesler bir an boğulur */for(const k in amb)amb[k].g.gain.setTargetAtTime(0,t,.1);heat.melee=heat.guns=0;if(f.nuke>1)play('nuke',.7,-side(x,y)*.4,.75,.68);return}
  if(f.ruin)return at('fall',x,y,1.1),at('boom',x,y,.8,.05);
- if(f.die)return Math.random()<.25&&at('cry',x,y,.45);
+ if(f.die)return Math.random()<.4&&!f.ruin&&at('ouch',x,y,.6);
  if(f.blast)return at('big',x,y,1.3,0,1,.3);if(f.bomb)return at('boom',x,y,1.1,0,.9);if(f.crash)return at('big',x,y,.9,0,1.15);
  const v=hear(x,y);if(f.air||f.air2){heat.guns+=v;return at('mg',x,y,.7,0,f.air?1.15:1)}
  const gun=()=>{if(g<2)at('bow',x,y,.75);else if(g==2)at('musket',x,y,.75);else if(g==3)at('mg',x,y,.75);else if(at('rpg',x,y,.8))at('boom',X,Y,.65,.35,1.15)},heavy=l=>{if(g<2){if(at('sling',x,y,.9))at('stone',X,Y,1,l||.8)}else if(g<4){if(at('cannon',x,y,1,0,g==3?.88:1))at('boom',X,Y,.9,.5)}else if(at('rpg',x,y,1,0,.85))at('boom',X,Y,1,.6)};
  heat[g<2||f.u==0&&g<3?'melee':'guns']+=v;
- if(f.sg)return heavy(.9);if(f.dk)return f.dk=='gun'?heavy():gun();
+ /* iki ordu çarpışınca nara atılır, savaş sürdükçe ara ara yinelenir */if(f.u!=null&&f.u!=3&&heat.melee+heat.guns>4)at('charge',x,y,1.1);
+ if(f.u==0&&g>1&&Math.random()<.06)at('cry',x,y,.8);if(f.sg)return heavy(.9);if(f.dk)return f.dk=='gun'?heavy():gun();
  if(f.u==null||f.u==1)return gun();
  if(f.u==2&&g>2)return g>3?at('cannon',x,y,.85,0,1.25):at('mg',x,y,.7,0,.9);
  if(g>1&&f.u==0)return at(g==2?'musket':'mg',x,y,.6,0,1.1);
- at('blade',x,y,.7);if(Math.random()<.05)at('cry',x,y,.5)}
+ at('blade',x,y,.7);if(Math.random()<.14)at('cry',x,y,.85)}
 /* her karede: o = {S, fx, age, inv, w, h, zoom, run} */
 function frame(o,dt){if(!ac||mute||ac.state!='running')return;const{S}=o;
  tick-=dt;if(tick<=0){tick=.1;const c=o.inv(o.w/2,o.h*.48),r=o.inv(o.w,o.h*.48);if(c&&r){const dx=r[0]-c[0],dy=r[1]-c[1],q=dx*dx+dy*dy||1;if(isFinite(c[0]+c[1]+q))Object.assign(ear,{x:c[0],y:c[1],rx:dx/q,ry:dy/q,R:Math.max(160,Math.sqrt(q)*1.1,Math.sqrt(q)*o.h/o.w),v:mix(.5,1,cl((o.zoom-.6)/2.2))})}

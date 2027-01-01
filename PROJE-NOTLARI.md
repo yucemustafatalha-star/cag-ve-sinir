@@ -24,7 +24,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html`, `grafik.js` veya `ses.js` değiştirilir.
-2. Sürüm numarası her yerde birden artırılır (14 yerine 15): `sw.js` içinde `cag-ve-sinir-v14`, `sw.js` ve `index.html` içinde `grafik.js?v=14` ve `ses.js?v=14`, `index.html` içinde `const VER=14`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası her yerde birden artırılır (15 yerine 16): `sw.js` içinde `cag-ve-sinir-v15`, `sw.js` ve `index.html` içinde `grafik.js?v=15` ve `ses.js?v=15`, `index.html` içinde `const VER=15`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -111,6 +111,7 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `hit`: `fx` listesindeki atışı silaha ve çağa göre sese çevirir (kılıç, yay, mancınık, tüfek, makineli, top, roketatar, bomba). `frame`: roket kalkışı, düşen bombanın ıslığı, uçak geçişi ve savaş uğultusu.
 - Uzaktaki ses kısılır, yakınlaşınca artar, sağdaki sağdan gelir (`hear`, `side`).
 - Hız: aynı anda en çok 18 ses (`MAX`), küçük sesler 12'de durur. Aynı tür sesler arasında en az `GAP` saniye vardır. Kalabalık savaşın sesini iki döngü taşır (`melee`, `guns`).
+- İnsan sesleri (sürüm 15): `yell` tek askerin bağırışı, `crowd` bir ağızdan bağıran bölük. `charge` hücum narasıdır: düşmana yürüyüş emrinde ve ordular çarpışınca çalar, en sık 9 saniyede bir.
 - `body`: küçük hoparlör kalın sesi veremediği için patlamaya orta ton ekler.
 
 ## Hız (sürüm 12)
