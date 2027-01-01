@@ -15,6 +15,7 @@ Rise of Nations'tan (2003) ilham alan, telefonda oynanan özgün bir gerçek zam
 | `haritalar.js` | Gerçek haritaların kıyıları ve şehirleri, ülke adları, bayraklar |
 | `ses.js` | Bütün sesler: silahlar, patlamalar, roketler, savaş uğultusu |
 | `sesler-16.bin` | Ses kayıtları paketi |
+| `BAYRAK-LISANS.txt` | Bayrakların lisansı |
 | `SES-LISANS.txt` | Seslerin kaynağı ve lisansı |
 | `three.min.js` | 3B çizim kütüphanesi (three.js, MIT lisansı). Değiştirilmez |
 | `sw.js` | Oyunu telefona kaydeder, internetsiz çalıştırır |
@@ -27,7 +28,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html`, `grafik.js`, `haritalar.js` veya `ses.js` değiştirilir.
-2. Sürüm numarası her yerde birden artırılır (19 yerine 20): `sw.js` içinde `cag-ve-sinir-v19`, `sw.js` ve `index.html` içinde `haritalar.js?v=19`, `grafik.js?v=19` ve `ses.js?v=19`, `index.html` içinde `const VER=19`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası her yerde birden artırılır (20 yerine 21): `sw.js` içinde `cag-ve-sinir-v20`, `sw.js` ve `index.html` içinde `haritalar.js?v=20`, `grafik.js?v=20` ve `ses.js?v=20`, `index.html` içinde `const VER=20`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -60,8 +61,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Saldırı sırası:** Bir ülkeye aynı anda en çok 1/2/3 (Kolay/Normal/Zor) bilgisayar ordusu yürür, toplamları da savunanın ordusunun 1/2,2/2,7 katını geçmemeye çalışır. Bilgisayarlar aralarında ancak ikisinin de başka bilgisayar düşmanı kalıyorsa barışır, böylece herkes aynı anda sana dönmez.
 - **Güven:** -100 ile 100 arası. Hediye, ortak düşman ve ittifak artırır. Şehir almak, barışı bozmak, haraç istemek ve atom bombası düşürür. Çok güçlenen ülkeye herkes soğur.
 - **Başlangıç koruması:** Rakipler ilk 330/240/140 saniye (Kolay/Normal/Zor) senin başkentine yürümez.
-- **Ülkeler (sürüm 19):** Sıra renk sırasıdır: kırmızı Türkiye (sen), mavi Fransa, beyaz İngiltere, mor Rusya, sarı Almanya, yeşil İtalya, pembe İspanya, turkuaz Yunanistan. Rakip sayısı artınca bu sırayla katılırlar. Bayraklar ülke şeridinde, şehir levhalarında, diplomaside ve şehirlerin direğinde görünür.
-- **Gerçek haritalar (sürüm 19):** Avrupa 40, Ege ve Boğazlar 27, Karadeniz 35 şehir. Avrupa'da herkes kendi başkentinden başlar. Kuzey hep yukarıdadır, yan ekranda da dönmez. Denizler köprülerle geçilir, köprüsüz adalar yalnız görüntüdür. Hayali haritalarda başkentler ve yakın şehirler o ülkenin gerçek şehir adlarını alır.
+- **Ülkeler (sürüm 20):** Oyunu kurarken oyuncu kendi ülkesini ve her rakibin ülkesini 64 ülke arasından seçer (`picks`, tarayıcıda `cag-ulkeler`). Seçilmiş bir ülke seçilirse ikisi yer değiştirir. Renk ülkeye göre gelir (Türkiye kırmızı, Fransa mavi), iki ülke aynı rengi isterse ikincisi boştaki rengi alır. Maçta `S.ul` ülke, `S.rk` renk numarasıdır, 0 numara hep oyuncudur.
+- **Gerçek haritalar (sürüm 19):** Avrupa 40, Ege ve Boğazlar 27, Karadeniz 35 şehir. Başkenti ya da yakın bir şehri haritada olan ülke oradan, öbürleri boş ve uzak bir şehirden başlar (`starts`, `yer`, `yakin`). Kuzey hep yukarıdadır, yan ekranda da dönmez. Denizler köprülerle geçilir, köprüsüz adalar yalnız görüntüdür. Hayali haritalarda başkentler ve yakın şehirler o ülkenin gerçek şehir adlarını alır.
 - **Haritalar:** Üç gerçek, sekiz hayali harita. Zorluk: Kolay, Normal, Zor.
 
 ## Kodda nereye bakmalı (`index.html`)
@@ -70,7 +71,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `cost`, `bcost`, `AGECOST`: fiyatlar
 - `PERK`: çağ seçimleri
 - `MAPS`, `setMap`: haritalar ve arazi
-- `haritalar.js`: `HARITA` (gerçek haritalar), `ULKE`, `SEHIR`, `TARAFSIZ` (adlar), `BAYRAK` (bayrak çizimi). Kıyılar Natural Earth verisindendir (kamu malı). Yeni ülke eklenirse `COL`, `LIGHT`, `DARK`, `INK` ve `grafik.js` içindeki `uTeam`, `uDye`, `RC`, `TC` aynı sırada olmalı
+- `haritalar.js`: `HARITA` (gerçek haritalar, Natural Earth, kamu malı), `ULKE` (ad, sevdiği renkler, şehirler; sırası değişmez, sona eklenir), `TARAFSIZ`, `BAYRAKLAR` (8 sütunlu tek resim, flag-icons, MIT, `BAYRAK-LISANS.txt`)
+- `ulkeler`, `tints`, `starts`, `pickUlke`: maçın ad ve renkleri, renk dağıtma, başlangıç şehirleri, seçim ekranı. `COL` ve benzeri diziler maça göre yeniden dizilir, 3B tarafı `G.renk`
 - `shoreMap`, `shoreAt`: gerçek haritada kıyıya uzaklık. `m.su`: haritada geçilmez su var. `towns_`: hayali haritada şehir adları. `wide`: harita yan yatsın mı
 - `DEF`, `place`, `noPlace`: savunma binaları
 - `ROK`, `launch`, `blast`: roketler ve atom bombası
