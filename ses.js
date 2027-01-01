@@ -45,7 +45,7 @@ function frame(o,dt){if(!ac||mute||ac.state!='running')return;const{S}=o;
  if(!o.run)return;
  for(const f of o.fx)if(!seen.has(f)){seen.add(f);hit(f,o.age)}
  for(const b of S.b){const F=o.fly(b.k),s=b.t*F,nk=F>=6;if(b.t<0)continue;if(!seen.has(b)){seen.add(b);if(s<.5)at(nk?'lift':'cruise',b.x,b.y,1.3,0,1,nk?.45:.25)}if(!fell.has(b)&&F-s<1.25){fell.add(b);at('whistle',b.X,b.Y,.9,0,nk?.8:1,nk?.35:.12)}}
- for(const a of S.a){const q=air.get(a);if(!a.st||a.w>0&&a.st==1){if(q)air.delete(a);continue}const k=o.age(a.o)>3?'jet':'prop';if(!q){air.set(a,{am:a.am});at(k,a.x,a.y,.9,0,.9)}else if(q.am==4&&a.am<4){q.am=a.am;at(k,a.X,a.Y,1);at('whistle',a.X,a.Y,.7,0,1.25)}}}
+ for(const a of S.a){const q=air.get(a);if(!a.st||a.w>0&&a.st!=2){if(q)air.delete(a);continue}const k=o.age(a.o)>3?'jet':'prop';if(!q){air.set(a,{am:a.am});at(k,a.x,a.y,.9,0,.9)}else if(q.am==4&&a.am<4){q.am=a.am;at(k,a.X,a.Y,1);at('whistle',a.X,a.Y,.7,0,1.25)}}}
 const ui=(k,v=1)=>play(k,v,0,0,1,1);
 load();
 return{wake,frame,ui,set mute(m){mute=m;if(ac)out.gain.setTargetAtTime(m?0:.9,ac.currentTime,.03)},sleep(){if(ac&&ac.state=='running')ac.suspend().catch(()=>{})},get info(){return{live,hazir:Object.keys(buf).length,kalan:left,durum:ac&&ac.state,ugultu:Object.keys(amb),ear}}}

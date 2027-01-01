@@ -26,7 +26,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html`, `grafik.js` veya `ses.js` değiştirilir.
-2. Sürüm numarası her yerde birden artırılır (17 yerine 18): `sw.js` içinde `cag-ve-sinir-v17`, `sw.js` ve `index.html` içinde `grafik.js?v=17` ve `ses.js?v=17`, `index.html` içinde `const VER=17`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası her yerde birden artırılır (18 yerine 19): `sw.js` içinde `cag-ve-sinir-v18`, `sw.js` ve `index.html` içinde `grafik.js?v=18` ve `ses.js?v=18`, `index.html` içinde `const VER=18`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -41,12 +41,12 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Binalar:** Tarla, Pazar, Sur. Her biri en çok 3. seviye.
 - **Harita:** 1680 x 2584 birim, sekiz harita. Sürüm 10'da 1,25 kat, sürüm 12'de 1,5 kat oldu (ilk ölçüye göre), şehirlerin arası açıldı. Harita verileri hâlâ 1120 x 1720'ye göre yazılır, `MK` ile büyütülür (`index.html` ve `grafik.js` içinde aynı olmalı). Yeni beşi: Büyük Göller 17, İç Deniz 17, Nehir Boyu 18, Büyük Çöl 19, Karlı Dağlar 19 şehir. Eskiler: Yeşil Ada 31, İki Kıyı 27, Dağ Geçidi 29. Göl ve deniz geçilmez, birlikler köprü ve geçitlerden yol bulur.
 - **Ekran:** Her ordunun bayrağı var (renk ülke, simge tür, sayı asker). Oklar yürüyüş yönünü gösterir. Üstteki şerit her ülkenin ne yaptığını yazar. Sarı düğme sıradaki en gerekli işi tek dokunuşla yapar. Kendi bayrağına dokun, sonra hedefe dokun.
-- **Ordu sınırı:** 26 + şehir x6 (dokuzuncu şehirden sonra x2) + çağ x5, seferberlik +25. Dörtten çok rakipte bilgisayar orduları %18, altıdan çok rakipte %30 küçülür.
-- **Savunma binaları:** Kule (tek hedef), mancınık/top (alan hasarı, uzun menzil), hisar (sağlam, sınırı genişletir, askeri iyileştirir). Kendi sınırına kurulur. Sınır: 3 + şehir + çağ. Çağla görünüşü ve gücü değişir.
+- **Ordu sınırı:** 26 + şehir x16 (dokuzuncu şehirden sonra sende x12, bilgisayarda x2; sürüm 18’de şehir başına 10 arttı) + çağ x5, seferberlik +25. Dörtten çok rakipte bilgisayar orduları %18, altıdan çok rakipte %30 küçülür.
+- **Savunma binaları:** Kule (tek hedef), mancınık/top (alan hasarı, uzun menzil), hisar (sağlam, sınırı genişletir, askeri iyileştirir). Kendi sınırına kurulur. Sınır: 4 + şehir x2 + çağ (sürüm 18). Her bina sonrakini %6 pahalandırır. Çağla görünüşü ve gücü değişir.
 - **Roketler:** Modern Çağ'da önce roket üssü (1200/1200, sen en çok 3 tane, bilgisayar 1). Dört seçenek var: seyir füzesi (350/350, tek hedef), füze yağmuru (800/800, 6 füze), atom bombası (1200/1200), hidrojen bombası (3200/3200). Hepsi 15 saniyede yenilenir, her üste her roketin sayacı ayrıdır. Bilgisayar eski aralıklarla atar (`ROK` içinde `ai`: 20, 40, 90, 150 sn, 1,6 katı).
 - **Atom bombası:** Hedef şehrin 96 birim çevresindeki bütün askerler ölür, şehir 60 saniye boş kalır. Diğer şehirler etkilenmez. Rakip Normal ve Zor'da kullanır, başkente atmaz.
 - **Hidrojen bombası:** 165 birim çevredeki bütün askerler ölür, hedef şehir 90 saniye boş kalır, 215 birim içindeki öbür düşman ve sahipsiz şehirler de hasar alır. Bölge 30 saniye radyasyonlu kalır (`S.z`, `RADT`, `RADD`): giren herkesin canı merkezde yaklaşık 12 saniyede biter, kenarda daha yavaş azalır, orada iyileşme olmaz. Bilgisayar radyasyondan kaçar. Rakip Normal ve Zor'da seyrek kullanır, başkentin alanda kalıyorsa atmaz.
-- **Hava alanı:** Sanayi Çağı'nda açılır (420/480), en çok 2 tane. Her birine 4 uçak alınır. Bombala denip hedefe dokununca uçaklar kalkar, bombalar, döner ve yeniden yüklenir. Şehirler, kuleler ve hisarlar uçağa ateş eder, mancınık ve top edemez. Sanayi'de çift kanatlı, Modern'de jet.
+- **Hava alanı:** Sanayi Çağı'nda açılır (420/480), şehir başına bir tane (toplam sayı). Her birine 4 uçak alınır. Görev hava alanınındır: Bombala yalnız seçili alanın uçaklarını gönderir. Koru denip şehre dokununca o alanın uçakları şehrin üstünde sekiz çizer, 215 birim içine giren düşman asker ve uçağa gider, bombası bitince döner, yüklenir, yeniden kalkar. Kendi şehrinin yanında bekleyen düşmana 120 birimden önce saldırmaz. Alttaki okçu ve tüfekçiler bombalayan uçağa hasar verir. Bilgisayar korumayı yalnız Zor’da, şehri saldırı altındayken kullanır. Şehirler, kuleler ve hisarlar uçağa ateş eder, mancınık ve top edemez. Sanayi'de çift kanatlı, Modern'de jet.
 - **Sınırlar:** Şehir ve çağla genişler. Düşman sınırında ordu yıpranır, kendi sınırında iyileşir.
 - **Çağ seçimleri:** Orta: ticaret loncaları / savaş ocakları. Barut: kalın surlar / barut ustaları. Sanayi: demiryolu / fabrikalar. Modern: yayıncılık / seferberlik.
 - **Arazi:** Dağ yavaşlatır ama alınan hasarı azaltır. Orman okçu hasarını azaltır. Nehir köprü dışında çok yavaşlatır ve alınan hasarı artırır.
@@ -69,7 +69,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `MAPS`, `setMap`: haritalar ve arazi
 - `DEF`, `place`, `noPlace`: savunma binaları
 - `ROK`, `launch`, `blast`: roketler ve atom bombası
-- `buyPlane`, `sortie`, `fly`, `flak`, `aiAir`: hava alanı ve uçaklar
+- `buyPlane`, `sortie`, `fly`, `flak`, `aiAir`: hava alanı ve uçaklar. `guard`: koruma görevi (`d.gd`), `watch`: nöbetçilere hedef dağıtır, `eight`: sekiz çizgisi, `avail`: görev alabilecek uçaklar
 - `S.tm`, `S.pc`, `S.op`: ittifak, barış ve güven. `ties`, `foes`: kim kime düşman. `join`, `leave`, `war`, `setPeace`, `won`
 - `chars`, `strain`, `boss`, `tense`, `luring`: huylar, ittifak içi gerginlik, ezici ittifak, gerginlik haberi, taraf değiştirme. `ai` içindeki `crowd`: bir ülkeye yığılma sınırı
 - `SPY`, `sendSpy`, `spyWork`, `spyP`: casuslar. `silos`, `armed`, `rest`: roket üsleri ve yenilenme
@@ -107,6 +107,7 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - Oyun saniyede 30 adım hesaplar, görüntü iki adımın arasını doldurur, bu yüzden birlikler takılmadan yürür.
 - Sürüm 11 savaş efektleri: `puffTex` duman dokusu (kodla üretilir). `puff` türleri (`k`): 0 duman, 2 parıltı, 3 alevli duman. `streak`: iz mermisi, kıvılcım, namlu alevi. `spray`, `toss`: savrulan toprak ve parça. `stain`: çukur, palet izi, ezilmiş toprak. `fires`: yanan enkaz. `flash`, `lights`: patlamanın çevreyi aydınlatması (en çok 4 ışık). `battle`: hepsini her karede yürütür. Kalite düşünce parça sayısı `Qn` ile azalır.
 - `fx` içindeki `u` atışı yapan askerin türüdür, tank topu ile tüfeği ayırır. Atış türleri (`shoot` içinde `k`): 0 ok, 1 tank mermisi, 2 roket, 3 gülle/obüs, 4 roketatar, 5 tüfek mermisi, `st` taş.
+- `trail` (sürüm 18): uçağın motor izi. `streak` çizgileriyle aynı tek çizimi kullanır (`iW.y` 3 ve üstü), kalite düşünce kısalır.
 - Bilgisayarda en üst kalitede görüntü 1,5 kat sık çizilir (`ratio`) ve gölge 4096 olur.
 - Oyun kurallarına dokunmaz, yalnızca `S` durumunu okur.
 - Telefon yavaş kalırsa kalite kendiliğinden düşer (dört kademe) ve `cag-kalite-12` adıyla hatırlanır. WebGL yoksa eski 2B çizim çalışır; adresin sonuna `?2b` yazınca da 2B açılır.
