@@ -23,7 +23,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html` veya `grafik.js` değiştirilir.
-2. Sürüm numarası üç yerde birden artırılır (12 yerine 13): `sw.js` içinde `cag-ve-sinir-v12`, `sw.js` ve `index.html` içinde `grafik.js?v=12`, `index.html` içinde `const VER=12`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası üç yerde birden artırılır (13 yerine 14): `sw.js` içinde `cag-ve-sinir-v13`, `sw.js` ve `index.html` içinde `grafik.js?v=13`, `index.html` içinde `const VER=13`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -134,4 +134,5 @@ Kural: menü hep ekranda durur, boyu değişmez ve haritayı kaplamaz. Açılıp
 - Menü (`#panel`) iki sıradır: üstte seçili sekmenin düğmeleri, altta (`#menu`) Asker, Bina, Savunma sekmeleri ile Çağ atla, Diplomasi, Ordu. Ordu seçilince `#ordu` aynı yükseklikte bunların yerine geçer.
 - `--ph` menünün yüksekliğidir. Küçük harita, bilgi yazısı ve teklif kartı buna göre yerleşir.
 - `full()` ve `--vh`: iPhone ana ekrandan açılınca altta kalan boş şeridi kapatır.
-- Geniş bilgisayar ekranında menü sağda 340 piksellik sütundur. Yan duran telefonda ortada kalır.
+- Tablette (sürüm 13) menü telefondaki gibi altta ve ortadadır, düğmeler biraz daha büyüktür. Dokunmatik ekran `any-pointer:coarse` ile anlaşılır.
+- Dokunmatik olmayan geniş bilgisayar ekranında menü sağda 340 piksellik sütundur (`side()`). Yan duran telefonda ortada kalır.
