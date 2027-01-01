@@ -27,7 +27,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html`, `grafik.js`, `haritalar.js` veya `ses.js` değiştirilir.
-2. Sürüm numarası her yerde birden artırılır (19 yerine 20): `sw.js` içinde `cag-ve-sinir-v19`, `sw.js` ve `index.html` içinde `haritalar.js?v=19`, `grafik.js?v=19` ve `ses.js?v=19`, `index.html` içinde `const VER=19`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası her yerde birden artırılır (20 yerine 21): `sw.js` içinde `cag-ve-sinir-v20`, `sw.js` ve `index.html` içinde `haritalar.js?v=20`, `grafik.js?v=20` ve `ses.js?v=20`, `index.html` içinde `const VER=20`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -40,7 +40,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Çağlar:** Antik, Orta, Barut, Sanayi, Modern. Bedeli her iki kaynaktan 260, 560, 1000, 1500.
 - **Askerler:** Beş tür. Yaya atlıyı, atlı okçuyu, okçu yayayı yener. Kuşatma silahı (mancınık, top, obüs, roketatar) şehir duvarını yıkar ama şehre kendisi giremez. İkmal arabası 125 birim çevresindeki orduyu düşman toprağında erimekten korur. Ordu dizilişle ve en yavaş birliğin hızında yürür.
 - **Binalar:** Tarla, Pazar, Sur. Her biri en çok 3. seviye.
-- **Harita:** 1680 x 2584 birim, sekiz harita. Sürüm 10'da 1,25 kat, sürüm 12'de 1,5 kat oldu (ilk ölçüye göre), şehirlerin arası açıldı. Harita verileri hâlâ 1120 x 1720'ye göre yazılır, `MK` ile büyütülür (`index.html` ve `grafik.js` içinde aynı olmalı). Yeni beşi: Büyük Göller 17, İç Deniz 17, Nehir Boyu 18, Büyük Çöl 19, Karlı Dağlar 19 şehir. Eskiler: Yeşil Ada 31, İki Kıyı 27, Dağ Geçidi 29. Göl ve deniz geçilmez, birlikler köprü ve geçitlerden yol bulur.
+- **Harita:** 1680 x 2584 birim, sekiz harita. Sürüm 10'da 1,25 kat, sürüm 12'de 1,5 kat oldu (ilk ölçüye göre), şehirlerin arası açıldı. Harita verileri hâlâ 1120 x 1720'ye göre yazılır, `MK` ile büyütülür (`index.html` ve `grafik.js` içinde aynı olmalı). Yeni beşi: Büyük Göller 17, İç Deniz 17, Nehir Boyu 18, Büyük Çöl 19, Karlı Dağlar 19 şehir. Eskiler: Yeşil Ada 31, İki Kıyı 27, Dağ Geçidi 29. Göl ve deniz ancak deniz yollarından geçilir, ırmaklar köprüden.
 - **Ekran:** Her ordunun bayrağı var (renk ülke, simge tür, sayı asker). Oklar yürüyüş yönünü gösterir. Üstteki şerit her ülkenin ne yaptığını yazar. Sarı düğme sıradaki en gerekli işi tek dokunuşla yapar. Kendi bayrağına dokun, sonra hedefe dokun.
 - **Ordu sınırı:** 26 + şehir x16 (dokuzuncu şehirden sonra sende x12, bilgisayarda x2; sürüm 18’de şehir başına 10 arttı) + çağ x5, seferberlik +25. Dörtten çok rakipte bilgisayar orduları %18, altıdan çok rakipte %30 küçülür.
 - **Savunma binaları:** Kule (tek hedef), mancınık/top (alan hasarı, uzun menzil), hisar (sağlam, sınırı genişletir, askeri iyileştirir). Kendi sınırına kurulur. Sınır: 4 + şehir x2 + çağ (sürüm 18). Her bina sonrakini %6 pahalandırır. Çağla görünüşü ve gücü değişir.
@@ -61,7 +61,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Güven:** -100 ile 100 arası. Hediye, ortak düşman ve ittifak artırır. Şehir almak, barışı bozmak, haraç istemek ve atom bombası düşürür. Çok güçlenen ülkeye herkes soğur.
 - **Başlangıç koruması:** Rakipler ilk 330/240/140 saniye (Kolay/Normal/Zor) senin başkentine yürümez.
 - **Ülkeler (sürüm 19):** Sıra renk sırasıdır: kırmızı Türkiye (sen), mavi Fransa, beyaz İngiltere, mor Rusya, sarı Almanya, yeşil İtalya, pembe İspanya, turkuaz Yunanistan. Rakip sayısı artınca bu sırayla katılırlar. Bayraklar ülke şeridinde, şehir levhalarında, diplomaside ve şehirlerin direğinde görünür.
-- **Gerçek haritalar (sürüm 19):** Avrupa 40, Ege ve Boğazlar 27, Karadeniz 35 şehir. Avrupa'da herkes kendi başkentinden başlar. Kuzey hep yukarıdadır, yan ekranda da dönmez. Denizler köprülerle geçilir, köprüsüz adalar yalnız görüntüdür. Hayali haritalarda başkentler ve yakın şehirler o ülkenin gerçek şehir adlarını alır.
+- **Gerçek haritalar (sürüm 19):** Avrupa 40, Ege ve Boğazlar 27, Karadeniz 35 şehir. Avrupa'da herkes kendi başkentinden başlar. Kuzey hep yukarıdadır, yan ekranda da dönmez. Denizler gemiyle geçilir, yol gitmeyen adalar yalnız görüntüdür. Hayali haritalarda başkentler ve yakın şehirler o ülkenin gerçek şehir adlarını alır.
+- **Deniz geçişi (sürüm 20):** Denizde köprü yoktur. İskeleler ve kesik çizgi deniz yolunu gösterir. Birlikler, tanklar, arabalar ve kervanlar suya girince çağlarının gemisine biner (kadırga, yelkenli, kalyon, buharlı, çıkarma gemisi), karşı kıyıda iner. Yalnız görüntüdür: hız, can ve savaş kuralları köprüdekiyle aynıdır, gemi istenen yerden denize açılamaz.
 - **Haritalar:** Üç gerçek, sekiz hayali harita. Zorluk: Kolay, Normal, Zor.
 
 ## Kodda nereye bakmalı (`index.html`)
@@ -104,6 +105,7 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `plant`: ağaçlar. `town`: çağa göre şehirler, tarlalar, pazar, sur. `soldier`: çağa göre askerler.
 - `RIG`: asker iskeleti (yürüme, vuruş, ölüm). `defGeo`: savunma binaları. `rockets`: roket ve patlama. `daylight`: gün ve gece. `alive`: tekneler, kuşlar.
 - `smokeAt`, `dust`, `flame`, `explode`, `boom`, `thud` (taş gülle), `muzzle`, `shoot`: efektler. `fit`, `zoomAt`, `drag`: kamera.
+- `ship`: çağa göre gemiler. `afloat`: gemi gereken su. `sail`: gemiyi ve güvertedeki birliği çizer. `wake`: köpük. `lane` (`bridge` içinde): iskele, şamandıra, kesik çizgi. Hangi geçidin deniz olduğu `index.html` içinde `m.br` listesinde `sea` ile yazılıdır.
 - `man`: gerçekçi asker modeli. `rocketG`, `missG`: roketler. `post`: ışık parlaması, renk ve keskinlik katmanı, telefon yavaşsa kapanır.
 - Arazi 54, ağaçlar 40 parçadır, ekranda görünmeyen parça çizilmez. Uzaktan bakınca ağaçların yarısı çizilir.
 - `flagM`, `flags`: şehirlerdeki gerçek bayraklar, hepsi tek çizim. `uKl`: gerçek haritada kuzeyin karı, güneyin kuraklığı (`iklim`). `tall`: yan ekranda gerçek haritanın ne kadarının sığdığı.
