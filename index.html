@@ -151,12 +151,12 @@ html,body{height:var(--vh,100%)}
 </style>
 <div id="veil"><div id="card" role="dialog" aria-label="Menü"></div></div>
 <script src="three.min.js"></script>
-<script src="grafik.js?v=11"></script>
+<script src="grafik.js?v=12"></script>
 <script>
 {
-const VER=11;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
+const VER=12;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
 let offline='';
-const $=i=>document.getElementById(i),W=1400,H=2152,NO=9,/* NO: tarafsız */CX=W/2,CY=H/2,MK=1.25,/* MK: harita verileri 1120 x 1720 için yazıldı, bu kadar büyütülür */GX_=a=>CX+(a-560)*MK,GY_=b=>CY+(b-860)*MK,TAU=Math.PI*2;
+const $=i=>document.getElementById(i),W=1680,H=2584,NO=9,/* NO: tarafsız */CX=W/2,CY=H/2,MK=1.5,/* MK: harita verileri 1120 x 1720 için yazıldı, bu kadar büyütülür */GX_=a=>CX+(a-560)*MK,GY_=b=>CY+(b-860)*MK,TAU=Math.PI*2;
 const AGES=['Antik Çağ','Orta Çağ','Barut Çağı','Sanayi Çağı','Modern Çağ'];
 const TO=['','Orta Çağ’a','Barut Çağı’na','Sanayi Çağı’na','Modern Çağ’a'];
 const NAMES=[['Mızraklı','Okçu','Atlı','Mancınık','İkmal'],['Teberci','Arbaletçi','Şövalye','Mancınık','İkmal'],['Süngücü','Tüfekçi','Süvari','Top','İkmal'],['Piyade','Makineli','Zırhlı araç','Obüs','İkmal'],['Komando','Roketçi','Tank','Roketatar','İkmal']];
@@ -217,6 +217,7 @@ let SITES=MAPS[0].sites,ROADS=MAPS[0].roads,M=MAPS[0],scenery=[],LW=W>>3,LH=H>>3
 const riverY=a=>CY+89*MK*Math.sin((a-CX)/(161*MK));
 const wet=(a,b)=>wetIn(M,a,b);
 /* arazi: 0 düz, 1 orman, 2 dağ, 3 sığ nehir, 4 deniz ve göl (geçilmez) */
+const hyp=(a,b)=>Math.sqrt(a*a+b*b);/* Math.hypot telefonda yavaş */
 const terr=(a,b)=>land[Math.max(0,Math.min(LH-1,b>>3))*LW+Math.max(0,Math.min(LW-1,a>>3))];
 const PACE=[1,.85,.5,.35,.5];
 let G=null;/* üç boyutlu görüntü, açılamazsa null kalır */
@@ -236,7 +237,7 @@ const pop=o=>S.u.filter(u=>u.o==o).length+S.c.reduce((n,c)=>n+(c.o==o?c.q.length
 const tcap=o=>10+6*age(o);
 const income=o=>{let f=0,g=0;for(const c of S.c)if(c.o==o&&!dead(c)){const k=c.cap?1.5:1;f+=3*k+1.3*c.farm;g+=2*k+1.2*c.market}
  const k=(1+.15*age(o))*(o?[.6,.84,1.15][S.level]:1);const r=RR[o]||{},L=tcap(o),z=v=>Math.min(v,L)+.25*Math.max(0,v-L);return[z(f+3*(r.tuz||0))*k,z(g+3*(r.ipek||0))*k*(has(o,'trade')?1.3:1)]};
-const near=(x,y)=>{let b=NO,m=1;const f=c=>{const d=Math.hypot(c.x-x,c.y-y)/rad(c);if(d<m){m=d;b=c.o}};S.c.forEach(f);for(const d of S.d)if(d.k=='fort'&&d.b>=1)f(d);return b};
+const near=(x,y)=>{let b=NO,m=1;const f=c=>{const d=hyp(c.x-x,c.y-y)/rad(c);if(d<m){m=d;b=c.o}};S.c.forEach(f);for(const d of S.d)if(d.k=='fort'&&d.b>=1)f(d);return b};
 /* savunma binaları: d hasar, r menzil, cd atış arası, f/g fiyat, b kuruluş süresi, a patlama genişliği, e boy */
 const DEF={tower:{hp:420,d:17,r:112,cd:1,f:50,g:60,b:8,e:7},gun:{hp:360,d:26,r:150,cd:3,f:70,g:120,b:12,a:27,e:8},fort:{hp:1300,d:24,r:118,cd:1,f:160,g:140,b:18,e:13},silo:{hp:900,d:0,r:0,cd:1,f:1200,g:1200,b:22,e:15},air:{hp:950,d:0,r:0,cd:1,f:420,g:480,b:16,e:19}};
 const DN=(k,g)=>k=='tower'?['Gözcü kulesi','Ok kulesi','Tüfekli kule','Makineli yuva','Füze kulesi'][g]:k=='fort'?'Hisar':k=='silo'?'Roket üssü':k=='air'?'Hava alanı':['Mancınık','Mancınık','Top','Obüs','Roketatar'][g];
@@ -321,7 +322,7 @@ const pay=(o,[f,g],dry)=>{const p=S.p[o];if(p.f<f||p.g<g)return false;if(!dry){p
 const spawn=(o,t,x,y)=>S.u.push({id:S.n++,o,t,x,y,hp:1,tx:x,ty:y,run:0,cd:0,face:o?1:-1});
 
 function fresh(lv,mp=mapNo,n=rivalN){mapNo=mp;setMap(mp);const cs=[0,...MAPS[mp].caps[n-1]],P=[...cs.keys()];
- S={ver:7,map:mp,gov:1,rep:0,tm:P.map(i=>i),pc:{},op:P.map(o=>P.map(a=>o==a?0:(Math.random()*30-(a?12:[4,12,22][lv]))|0)),off:null,v:[],d:[],b:[],a:[],m:[],z:[],level:lv,time:0,n:1,over:null,choose:false,u:[],p:P.map(()=>({f:240,g:180,age:0,at:0,perks:[],ask:0,ta:0})),ai:P.map(i=>({rest:[75,40,20][lv]+i*8})),
+ S={ver:8,map:mp,gov:1,rep:0,tm:P.map(i=>i),pc:{},op:P.map(o=>P.map(a=>o==a?0:(Math.random()*30-(a?12:[4,12,22][lv]))|0)),off:null,v:[],d:[],b:[],a:[],m:[],z:[],level:lv,time:0,n:1,over:null,choose:false,u:[],p:P.map(()=>({f:240,g:180,age:0,at:0,perks:[],ask:0,ta:0})),ai:P.map(i=>({rest:[75,40,20][lv]+i*8})),
  c:SITES.map(([x,y,name],i)=>{const o=cs.indexOf(i);return{id:i,x,y,name,o:o<0?NO:o,cap:o>=0,home:o,farm:0,market:0,wall:0,q:[],qt:0,hit:-9,hp:1,cd:0}})};
  for(const o of P){const c=S.c[cs[o]],q=c.y>CY?-1:1;for(let i=0;i<9;i++)spawn(o,[0,0,0,0,1,1,1,2,3][i],c.x-68+i*17,c.y+q*58)}
  sel=0;selD=null;selA.clear();tab='asker';roxOn=false;mode=null;fx=[];dirty=true;news_=[];AR=[];ties()}
@@ -329,11 +330,11 @@ function fresh(lv,mp=mapNo,n=rivalN){mapNo=mp;setMap(mp);const cs=[0,...MAPS[mp]
 function migrate(q){const v4=q.ver==4,v3=q.ver==3,K=W/(v4?880:v3?640:480),L=H/(v4?1360:v3?1000:760),old=q.c.map(c=>v4?{...c}:{...c,o:c.o==2?NO:c.o,home:c.cap?(c.name=='Karasur'?1:0):-1});
  q.c=MAPS[q.map].sites.map(([x,y,name],i)=>({farm:0,market:0,wall:0,q:[],qt:0,hit:-9,hp:1,cd:0,o:NO,cap:false,home:-1,...old.find(c=>c.name==name),id:i,x,y,name}));
  for(const u of q.u){u.x*=K;u.y*=L;u.tx*=K;u.ty*=L;delete u.ax}for(const d of q.d||[]){d.x*=K;d.y*=L}q.d=(q.d||[]).filter(d=>!q.c.some(c=>Math.hypot(c.x-d.x,c.y-d.y)<50));q.v=[];q.b=[];q.m=[];q.a=v4?(q.a||[]).filter(a=>q.d.some(d=>d.id==a.h)):[];for(const a of q.a){a.st=0;a.w=3}
- const P=q.p.map((p,i)=>i);q.tm=P;q.pc={};q.op=P.map(()=>P.map(()=>0));q.off=null;q.p.forEach((p,i)=>{if(i)q.pc[i]=p.tr||q.truce||0;p.ask=0;p.ta=0});for(const m of q.ai)m.goal=m.def=null;q.ver=7}
-/* sürüm 9 ve öncesinin maçını büyüyen haritaya taşır: şehre yakın duranlar şehriyle birlikte kayar */
-function grow(q){const old=q.c.map(c=>[c.x,c.y]),to=(x,y)=>{let k=-1,m=120;old.forEach((c,i)=>{const d=Math.hypot(c[0]-x,c[1]-y);if(d<m){m=d;k=i}});const s=MAPS[q.map].sites[k];return s?[s[0]+x-old[k][0],s[1]+y-old[k][1]]:[GX_(x),GY_(y)]};
+ const P=q.p.map((p,i)=>i);q.tm=P;q.pc={};q.op=P.map(()=>P.map(()=>0));q.off=null;q.p.forEach((p,i)=>{if(i)q.pc[i]=p.tr||q.truce||0;p.ask=0;p.ta=0});for(const m of q.ai)m.goal=m.def=null;q.ver=8}
+/* eski maçı büyüyen haritaya taşır (ver 7: 1,25 kat, ver 5 ve 6: 1 kat harita): şehre yakın duranlar şehriyle birlikte kayar */
+function grow(q){const old=q.c.map(c=>[c.x,c.y]),to=(x,y)=>{let k=-1,m=120;old.forEach((c,i)=>{const d=Math.hypot(c[0]-x,c[1]-y);if(d<m){m=d;k=i}});const s=MAPS[q.map].sites[k];return s?[s[0]+x-old[k][0],s[1]+y-old[k][1]]:q.ver==7?[CX+(x-700)*1.2,CY+(y-1076)*1.2]:[GX_(x),GY_(y)]};
  for(const u of q.u){[u.x,u.y]=to(u.x,u.y);[u.tx,u.ty]=to(u.tx,u.ty);if(u.gx!=null)[u.gx,u.gy]=to(u.gx,u.gy);u.nt=0;delete u.ax}for(const l of[q.d,q.z])for(const d of l||[])[d.x,d.y]=to(d.x,d.y);
- q.c.forEach((c,i)=>{[c.x,c.y]=MAPS[q.map].sites[i]});q.v=[];q.b=[];q.m=[];for(const a of q.a||[]){a.st=0;a.w=3}q.ver=7}
+ q.c.forEach((c,i)=>{[c.x,c.y]=MAPS[q.map].sites[i]});q.v=[];q.b=[];q.m=[];for(const a of q.a||[]){a.st=0;a.w=3}q.ver=8}
 /* ordu düzen içinde yürür: önde yayalar, yanda atlılar, arkada okçu, kuşatma ve ikmal. Hepsi en yavaşın hızına uyar */
 const RANK=[0,2,1,3,4];
 function order(us,x,y){if(!us.length)return;const n=us.length;let cx=0,cy=0,v=99;for(const u of us){cx+=u.x/n;cy+=u.y/n;v=Math.min(v,T[u.t].v)}v=Math.max(v,37);
@@ -343,12 +344,15 @@ const goalX=u=>u.gx??u.tx,goalY=u=>u.gy??u.ty;
 /* yol bulma: hedeften geriye maliyet haritası. Aynı hedefe giden herkes aynı haritayı kullanır */
 const NC=[10,13,34,75,0],fields=new Map,NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],cell=(a,b)=>Math.max(0,Math.min(LH-1,b>>3))*LW+Math.max(0,Math.min(LW-1,a>>3));
 function field(a,b){let k=cell(a,b);if(land[k]==4){let m=1e9,q=k;const X=k%LW,Y=k/LW|0;for(let j=Math.max(0,Y-14);j<Math.min(LH,Y+15);j++)for(let i=Math.max(0,X-14);i<Math.min(LW,X+15);i++){const d=(i-X)**2+(j-Y)**2;if(land[j*LW+i]<4&&d<m){m=d;q=j*LW+i}}k=q}
- let f=fields.get(k);if(f){fields.delete(k);fields.set(k,f);return f}f=new Int32Array(LW*LH).fill(1e9);f[k]=0;const B=Array.from({length:128},()=>[]);B[0].push(k);let left=1;
+ let f=fields.get(k);if(f){fields.delete(k);fields.set(k,f);return f}f=(fields.size>47?(k0=>{const o=fields.get(k0);fields.delete(k0);return o})(fields.keys().next().value):new Int32Array(LW*LH)).fill(1e9);f[k]=0;const B=Array.from({length:128},()=>[]);B[0].push(k);let left=1;
  for(let c=0;left>0;c++){const q=B[c&127];for(let h=0;h<q.length;h++){const n=q[h];left--;if(f[n]!=c)continue;const X=n%LW,Y=n/LW|0;for(let d=0;d<8;d++){const i=X+NB[d][0],j=Y+NB[d][1];if(i<0||j<0||i>=LW||j>=LH)continue;const m=j*LW+i,w=NC[land[m]];if(!w||d>3&&(land[Y*LW+i]==4||land[j*LW+X]==4))continue;const v=c+(d>3?w*1.42|0:w);if(v<f[m]){f[m]=v;B[v&127].push(m);left++}}}q.length=0}
- fields.set(k,f);if(fields.size>48)fields.delete(fields.keys().next().value);return f}
-const clear_=(x,y,X,Y,lim)=>{const d=Math.hypot(X-x,Y-y),n=Math.ceil(d/6);for(let i=1;i<=n;i++)if(land[cell(x+(X-x)*i/n,y+(Y-y)*i/n)]>lim)return false;return true};
+ fields.set(k,f);return f}
+const clear_=(x,y,X,Y,lim)=>{const d=hyp(X-x,Y-y),n=Math.ceil(d/6);for(let i=1;i<=n;i++)if(land[cell(x+(X-x)*i/n,y+(Y-y)*i/n)]>lim)return false;return true};
 /* birliğin o an yürüyeceği nokta */
-function steer(u,X,Y){if(clear_(u.x,u.y,X,Y,1)){u.wx=X;u.wy=Y;return}const f=field(X,Y);let k=cell(u.x,u.y),bx=X,by=Y;for(let s=0;s<14;s++){let b=k,v=f[k];const i=k%LW,j=k/LW|0;for(let d=0;d<8;d++){const p=i+NB[d][0],q=j+NB[d][1];if(p<0||q<0||p>=LW||q>=LH)continue;const m=q*LW+p;if(d>3&&(land[j*LW+p]==4||land[q*LW+i]==4))continue;if(f[m]<v){v=f[m];b=m}}if(b==k)break;k=b;const x=(k%LW)*8+4,y=(k/LW|0)*8+4;if(s>1&&!clear_(u.x,u.y,x,y,1))break;bx=x;by=y}u.wx=bx;u.wy=by}
+/* ordu ortak hedefin yol haritasını izler, dizilişteki kendi yerine ancak yaklaşınca sapar. Her asker kendi yerine ayrı harita hesaplatırsa oyun donar */
+function steer(u,X,Y){if(clear_(u.x,u.y,X,Y,1)){u.wx=X;u.wy=Y;return}const own=u.gx!=null&&X===u.tx&&Y===u.ty,f=own?field(u.gx,u.gy):field(X,Y);let k=cell(u.x,u.y);
+ if(own){const d=hyp(X-u.x,Y-u.y),end=f[k]<130;if((d<120&&clear_(u.x,u.y,X,Y,2))||end&&clear_(u.x,u.y,X,Y,3)){u.wx=X;u.wy=Y;return}if(end){u.tx=u.wx=u.x;u.ty=u.wy=u.y;return}}
+ let bx=X,by=Y;for(let s=0;s<14;s++){let b=k,v=f[k];const i=k%LW,j=k/LW|0;for(let d=0;d<8;d++){const p=i+NB[d][0],q=j+NB[d][1];if(p<0||q<0||p>=LW||q>=LH)continue;const m=q*LW+p;if(d>3&&(land[j*LW+p]==4||land[q*LW+i]==4))continue;if(f[m]<v){v=f[m];b=m}}if(b==k)break;k=b;const x=(k%LW)*8+4,y=(k/LW|0)*8+4;if(s>1&&!clear_(u.x,u.y,x,y,1))break;bx=x;by=y}u.wx=bx;u.wy=by}
 const shift=(u,x,y)=>{if(terr(x,y)<4||terr(u.x,u.y)==4){u.x=x;u.y=y}else if(terr(x,u.y)<4)u.x=x;else if(terr(u.x,y)<4)u.y=y};
 const train=(o,c,t)=>{if(c.o!=o)return'Bu şehir senin değil';if(dead(c))return c.name+' '+Math.ceil(c.ash-S.time)+' saniye boş kalacak';if(c.q.length>7)return'Bu şehrin sırası dolu';if(pop(o)>=popCap(o))return'Asker sınırı doldu, yeni şehir al';
  if(!pay(o,cost(o,t)))return'Kaynağın yetmiyor';c.q.push(t);c.lt=t};
@@ -465,8 +469,9 @@ function ai(o){
 /* birlikleri 64 birimlik karelere ayırır, komşu araması bütün orduyu taramaz */
 const GX=(W>>6)+1,GY=(H>>6)+1,cells=Array.from({length:GX*GY},()=>[]),cel=(v,n)=>v<0?0:v>>6>=n?n-1:v>>6;
 function grid(){for(const c of cells)c.length=0;for(let i=0;i<S.u.length;i++){const u=S.u[i];if(!u||!(u.x>-1e4))continue;cells[cel(u.y,GY)*GX+cel(u.x,GX)].push(u)}}
-function around(x,y,r,f){const a=cel(x-r,GX),b=cel(x+r,GX),c=cel(y-r,GY),d=cel(y+r,GY);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)for(const u of cells[j*GX+i])f(u,Math.hypot(u.x-x,u.y-y))}
-function step(dt){
+function around(x,y,r,f){const a=cel(x-r,GX),b=cel(x+r,GX),c=cel(y-r,GY),d=cel(y+r,GY);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)for(const u of cells[j*GX+i])f(u,hyp(u.x-x,u.y-y))}
+let tick=0;
+function step(dt){tick++;
  S.time+=dt;ties();for(const u of S.u){u.px=u.x;u.py=u.y}for(const a of S.a){a.px=a.x;a.py=a.y;a.pz=a.z}for(const v of S.v){v.px=v.x;v.py=v.y}
  S.gt=(S.gt||0)-dt;if(S.gt<0){S.gt=1;if(!S.auto)govern();if(gone())return}
  for(let o=0;o<S.p.length;o++){const p=S.p[o];if(p.out)continue;const[f,g]=income(o);p.f+=f*dt;p.g+=g*dt;
@@ -479,7 +484,7 @@ function step(dt){
   if(c.ash&&S.time>=c.ash){c.ash=0;dirty=true}
   if(c.q.length){c.qt+=dt/(has(c.o,'fab')?2:3.8);if(c.qt>=1){c.qt=0;const t=c.q.shift(),s=c.y>CY?-1:1;spawn(c.o,t,c.x-14+Math.random()*28,c.y+s*30);const u=S.u[S.u.length-1];u.ty=c.y+s*56;u.tx=c.x-44+Math.random()*88}}
   if(S.time-c.hit>5)c.hp=Math.min(1,c.hp+.012*dt);
-  c.cd-=dt;if(c.cd<=0&&!dead(c)){let b=null,m=92;around(c.x,c.y,92,(u,d)=>{if(d<m&&foes(u.o,c.o)&&(c.o<NO||Math.hypot(goalX(u)-c.x,goalY(u)-c.y)<70)){m=d;b=u}});
+  c.cd-=dt;if(c.cd<=0&&!dead(c)){let b=null,m=92;around(c.x,c.y,92,(u,d)=>{if(d<m&&foes(u.o,c.o)&&(c.o<NO||hyp(goalX(u)-c.x,goalY(u)-c.y)<70)){m=d;b=u}});
    const ac=c.o<NO&&(!b||Math.random()<.4)&&flak(c.o,c.x,c.y,105);if(ac){c.cd=1;ac.hp-=.12;fx.push({x:c.x,y:c.y-16,X:ac.x,Y:ac.y,t:0,o:c.o,l:.25,air2:ac.z})}else if(b){c.cd=1;hurt(b,(c.cap?62:c.o==NO?16:30)*(1+.3*c.wall)*Math.pow(1.28,age(c.o)));fx.push({x:c.x,y:c.y-16,X:b.x,Y:b.y,t:0,o:c.o,l:.25})}}
  }
  for(const d of S.d){const k=DEF[d.k];if(d.b<1){d.b+=dt/k.b;if(d.b>=1){d.b=1;if(d.k=='fort')dirty=true;if(!d.o){say(DN(d.k,age(0))+' hazır');snd('coin')}}continue}
@@ -494,24 +499,24 @@ function step(dt){
  for(const u of S.u){
   const k=T[u.t];u.cd-=dt;u.run-=dt;let e=null,m=u.t==1?95:u.t==3?k.r:64;
   if(k.d)around(u.x,u.y,m,(v,d)=>{if(d<m&&v.hp>0&&foes(v.o,u.o)){m=d;e=v}});
-  let c=null;if(k.d&&(!e||u.t==3))for(const q of S.c)if(foes(q.o,u.o)&&Math.hypot(q.x-u.x,q.y-u.y)<k.r+(u.t==3?20:70)&&Math.hypot(q.x-goalX(u),q.y-goalY(u))<75){c=q;e=null}
-  let w2=null,hard=false;if(k.d&&(!e||u.t==3)&&!c){let n=1e9;for(const q of S.d)if(foes(q.o,u.o)){const d=Math.hypot(q.x-u.x,q.y-u.y),aim=Math.hypot(q.x-goalX(u),q.y-goalY(u))<45;if(d<k.r+(aim?80:34)&&d<n){n=d;w2=q;hard=aim;e=null}}}
+  let c=null;if(k.d&&(!e||u.t==3))for(const q of S.c)if(foes(q.o,u.o)&&hyp(q.x-u.x,q.y-u.y)<k.r+(u.t==3?20:70)&&hyp(q.x-goalX(u),q.y-goalY(u))<75){c=q;e=null}
+  let w2=null,hard=false;if(k.d&&(!e||u.t==3)&&!c){let n=1e9;for(const q of S.d)if(foes(q.o,u.o)){const d=hyp(q.x-u.x,q.y-u.y),aim=hyp(q.x-goalX(u),q.y-goalY(u))<45;if(d<k.r+(aim?80:34)&&d<n){n=d;w2=q;hard=aim;e=null}}}
   let gx=u.tx,gy=u.ty,stop=2,mv=true;const tg=e||c||w2;
-  if(tg&&(u.run<=0||m<k.r||c||hard)){const d=Math.hypot(tg.x-u.x,tg.y-u.y),r=k.r+(c?20:w2?DEF[w2.k].e:0);gx=tg.x;gy=tg.y;
+  if(tg&&(u.run<=0||m<k.r||c||hard)){const d=hyp(tg.x-u.x,tg.y-u.y),r=k.r+(c?20:w2?DEF[w2.k].e:0);gx=tg.x;gy=tg.y;
    if(d<=r){mv=false;u.face=(tg.x-u.x)||u.face;u.ax=tg.x;u.ay=tg.y;if(u.cd<=0){u.cd=k.cd||1;const dm=k.d*Math.pow(1.3,age(u.o))*(has(u.o,'dmg')?1.2:1)*(RR[u.o].demir?1.12:1)*(.85+Math.random()*.3);
      snd('hit');if(e&&k.a)around(e.x,e.y,k.a,(v,q)=>{if(q<k.a&&foes(v.o,u.o))hurt(v,dm*VS[3][v.t])});else if(e)hurt(e,dm*VS[u.t][e.t]*[1,u.t==1?.65:1,.75,1.2,1][terr(e.x,e.y)]);else if(c){if(S.time-c.hit>14&&!c.o)news(u.o,c.name+' saldırı altında!',c.x,c.y,1);c.hit=S.time;c.hp-=dm*SIEGE[u.t]/maxHp(c);/* kuşatma silahı duvarı yıkar, şehre yaya, okçu ya da atlı girer */if(u.t==3)c.hp=Math.max(.015,c.hp);if(c.hp<=0)take(c,u.o)}else{w2.hit=S.time;w2.hp-=dm*SIEGE[u.t]/maxD(w2)}
      fx.push({x:u.x,y:u.y-6,X:tg.x,Y:tg.y-6,t:0,o:u.o,l:u.t==1||u.t==3?.25:.1,u:u.t,sg:u.t==3})}}}
-  if(mv){const D=Math.hypot(gx-u.x,gy-u.y);if(D>stop){u.nt=(u.nt||0)-dt;if(!(u.nt>0)||u.sx!=gx&&(u.nt<=.12||tg)){u.nt=.2+u.id%7*.02;u.sx=gx;/* arada göl varsa o düşmanı bırakıp yoluna devam eder */if(e&&tg==e){if(clear_(u.x,u.y,gx,gy,3)){u.wx=gx;u.wy=gy}else{u.run=1.5;steer(u,u.tx,u.ty)}}else steer(u,gx,gy)}
-   const dx=u.wx-u.x,dy=u.wy-u.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,(tg||!u.gs||D<60?k.v:Math.min(k.v,u.gs))*(has(u.o,'rail')?1.3:1)*PACE[terr(u.x,u.y)]*dt),q=dt*9;/* yumuşak dönüş */u.vx=(u.vx||0)+(dx/d*v-(u.vx||0))*Math.min(1,q);u.vy=(u.vy||0)+(dy/d*v-(u.vy||0))*Math.min(1,q);shift(u,u.x+u.vx,u.y+u.vy);if(d<4)u.nt=0;if(Math.abs(dx)>1)u.face=dx;u.go=1}else{u.go=0;u.vx=u.vy=0}}else{u.go=0;u.vx=u.vy=0}
-  const w=near(u.x,u.y);u.at=0;if(w<NO&&foes(w,u.o)){if(u.t!=4&&!SUP.some(q=>(q.o==u.o||ally(q.o,u.o))&&Math.hypot(q.x-u.x,q.y-u.y)<SUPR)){u.hp-=.009*(has(w,'prop')?2:1)*dt;u.at=1}}else if((w==u.o||w<NO&&ally(w,u.o))&&!e&&!(S.time-u.rad<.5))u.hp=Math.min(1,u.hp+.016*dt);
+  if(mv){const D=hyp(gx-u.x,gy-u.y);if(D>stop){u.nt=(u.nt||0)-dt;if(!(u.nt>0)||u.sx!=gx&&(u.nt<=.12||tg)){u.nt=.2+u.id%7*.02;u.sx=gx;/* arada göl varsa o düşmanı bırakıp yoluna devam eder */if(e&&tg==e){if(clear_(u.x,u.y,gx,gy,3)){u.wx=gx;u.wy=gy}else{u.run=1.5;steer(u,u.tx,u.ty)}}else steer(u,gx,gy)}
+   const dx=u.wx-u.x,dy=u.wy-u.y,d=hyp(dx,dy)||1,v=Math.min(d,(tg||!u.gs||D<60?k.v:Math.min(k.v,u.gs))*(has(u.o,'rail')?1.3:1)*PACE[terr(u.x,u.y)]*dt),q=dt*9;/* yumuşak dönüş */u.vx=(u.vx||0)+(dx/d*v-(u.vx||0))*Math.min(1,q);u.vy=(u.vy||0)+(dy/d*v-(u.vy||0))*Math.min(1,q);shift(u,u.x+u.vx,u.y+u.vy);if(d<4)u.nt=0;if(Math.abs(dx)>1)u.face=dx;u.go=1}else{u.go=0;u.vx=u.vy=0}}else{u.go=0;u.vx=u.vy=0}
+  /* kimin toprağında olduğuna saniyede yedi kez bakılır */if(u.nw==null||(tick+u.id)%4==0)u.nw=near(u.x,u.y);const w=u.nw;u.at=0;if(w<NO&&foes(w,u.o)){if(u.t!=4&&!SUP.some(q=>(q.o==u.o||ally(q.o,u.o))&&hyp(q.x-u.x,q.y-u.y)<SUPR)){u.hp-=.009*(has(w,'prop')?2:1)*dt;u.at=1}}else if((w==u.o||w<NO&&ally(w,u.o))&&!e&&!(S.time-u.rad<.5))u.hp=Math.min(1,u.hp+.016*dt);
  }
- for(const c of S.c)if(c.o<NO&&c.market&&!S.v.some(v=>v.a==c.id)&&S.time>(c.car||0)){const b=S.c.filter(q=>q.o==c.o&&q!=c).sort((p,q)=>Math.hypot(p.x-c.x,p.y-c.y)-Math.hypot(q.x-c.x,q.y-c.y))[0];if(b)S.v.push({o:c.o,a:c.id,b:b.id,x:c.x,y:c.y,back:0})}
- S.v=S.v.filter(v=>{const A=S.c[v.a],B=S.c[v.b],G=v.back?A:B;if(A.o!=v.o||B.o!=v.o)return false;const d=Math.hypot(G.x-v.x,G.y-v.y);v.nt=(v.nt||0)-dt;if(!(v.nt>0)){v.nt=.4;steer(v,G.x,G.y)}const dx=v.wx-v.x,dy=v.wy-v.y,e_=Math.hypot(dx,dy)||1;v.dx=dx;
-  if(d<14){v.back=1-v.back;v.nt=0;const k=Math.round((8+Math.hypot(A.x-B.x,A.y-B.y)*.07)*(1+.25*A.market));S.p[v.o].g+=k;if(!v.o)fx.push({x:G.x,y:G.y-30,t:0,o:0,l:1.3,txt:'+'+k})}
+ for(const c of S.c)if(c.o<NO&&c.market&&!S.v.some(v=>v.a==c.id)&&S.time>(c.car||0)){const b=S.c.filter(q=>q.o==c.o&&q!=c).sort((p,q)=>hyp(p.x-c.x,p.y-c.y)-hyp(q.x-c.x,q.y-c.y))[0];if(b)S.v.push({o:c.o,a:c.id,b:b.id,x:c.x,y:c.y,back:0})}
+ S.v=S.v.filter(v=>{const A=S.c[v.a],B=S.c[v.b],G=v.back?A:B;if(A.o!=v.o||B.o!=v.o)return false;const d=hyp(G.x-v.x,G.y-v.y);v.nt=(v.nt||0)-dt;if(!(v.nt>0)){v.nt=.4;steer(v,G.x,G.y)}const dx=v.wx-v.x,dy=v.wy-v.y,e_=hyp(dx,dy)||1;v.dx=dx;
+  if(d<14){v.back=1-v.back;v.nt=0;const k=Math.round((8+hyp(A.x-B.x,A.y-B.y)*.07)*(1+.25*A.market));S.p[v.o].g+=k;if(!v.o)fx.push({x:G.x,y:G.y-30,t:0,o:0,l:1.3,txt:'+'+k})}
   else{const q=Math.min(e_,28*Math.max(.5,PACE[terr(v.x,v.y)])*dt);v.x+=dx/e_*q;v.y+=dy/e_*q}
-  const e=S.u.find(u=>foes(u.o,v.o)&&Math.hypot(u.x-v.x,u.y-v.y)<26);if(!e)return true;S.p[e.o].g+=35;like(v.o,e.o,-4);A.car=S.time+20;fx.push({x:v.x,y:v.y,t:0,o:v.o,l:.6,die:1});if(!v.o)news(e.o,'Kervanın yağmalandı',v.x,v.y,1);else if(!e.o)say('Kervan yağmaladın, +35 altın');if(!v.o||!e.o)snd('coin');return false});
+  const e=S.u.find(u=>foes(u.o,v.o)&&hyp(u.x-v.x,u.y-v.y)<26);if(!e)return true;S.p[e.o].g+=35;like(v.o,e.o,-4);A.car=S.time+20;fx.push({x:v.x,y:v.y,t:0,o:v.o,l:.6,die:1});if(!v.o)news(e.o,'Kervanın yağmalandı',v.x,v.y,1);else if(!e.o)say('Kervan yağmaladın, +35 altın');if(!v.o||!e.o)snd('coin');return false});
  for(const a of S.u)around(a.x,a.y,15,(b,q)=>{if(b.id>a.id&&q<15&&q>.1){const z=(15-q)*.09/q,dx=b.x-a.x,dy=b.y-a.y;shift(a,a.x-dx*z,a.y-dy*z);shift(b,b.x+dx*z,b.y+dy*z)}});
- for(const d of S.d){const r=DEF[d.k].e+5;for(const u of S.u){if(Math.abs(u.x-d.x)>r&&Math.abs(u.tx-d.x)>r)continue;const q=Math.hypot(u.x-d.x,u.y-d.y);if(q<r&&q>.1){const z=(r-q)*.3/q;shift(u,u.x+(u.x-d.x)*z,u.y+(u.y-d.y)*z)}if(Math.hypot(u.tx-d.x,u.ty-d.y)<r&&!foes(u.o,d.o)){u.ty=d.y+(d.y>CY?1:-1)*(r+4)}}}
+ for(const d of S.d){const r=DEF[d.k].e+5;for(const u of S.u){if(Math.abs(u.x-d.x)>r&&Math.abs(u.tx-d.x)>r)continue;const q=hyp(u.x-d.x,u.y-d.y);if(q<r&&q>.1){const z=(r-q)*.3/q;shift(u,u.x+(u.x-d.x)*z,u.y+(u.y-d.y)*z)}if(hyp(u.tx-d.x,u.ty-d.y)<r&&!foes(u.o,d.o)){u.ty=d.y+(d.y>CY?1:-1)*(r+4)}}}
  fly(dt);
  S.d=S.d.filter(d=>{if(d.hp>0)return true;fx.push({x:d.x,y:d.y,t:0,o:d.o,l:.8,die:1,ruin:1});if(!d.o){snd('lose');say(DN(d.k,age(0))+' yıkıldı!')}if(d.k=='fort')dirty=true;if(selD==d.id)selD=null});
  S.u=S.u.filter(u=>{if(u.hp>0)return true;fx.push({x:u.x,y:u.y,t:0,o:u.o,l:.6,die:1,burn:u.burn})});
@@ -561,7 +566,7 @@ function setMap(n){M=MAPS[n]||MAPS[0];SITES=M.sites;ROADS=M.roads;scenery=[];rs=
  const put=(a,b,k,z)=>{if(SITES.some(q=>Math.hypot(q[0]-a,q[1]-b)<(k==2?94:54))||M.half&&(wet(a,b)>(k==2?-26:-12)||k==2&&M.roads.some(([i,j])=>segD(a,b,SITES[i],SITES[j])<34))||(M.river&&Math.abs(b-riverY(a))<30))return;scenery.push([a,b,k,z],[W-a,H-b,k,z])};
  if(M.belt)for(let a=GX_(250);a<GX_(478);a+=19)for(let b=GY_(776);b<GY_(944);b+=20)put(a+rnd()*7,b+rnd()*7,2,1+rnd()*.35);
  if(M.ridge)for(const r of M.ridge)for(let i=1;i<r.length;i++){const A=r[i-1],B=r[i],n=Math.hypot(B[0]-A[0],B[1]-A[1])/17;for(let k=0;k<=n;k++)for(const e of[-20,0,20])put(A[0]+(B[0]-A[0])*k/n+rnd()*8,A[1]+(B[1]-A[1])*k/n+e+rnd()*8,2,1+rnd()*.4)}
- const w0=M.wood??.35;while(scenery.length<(M.belt?1060:M.pal==1?470:900)&&tries++<22000){const a=30+rnd()*(W-60),b=40+rnd()*(CY-40),k=Math.sin(a/47+n)+Math.cos(b/61+a/90);
+ const w0=M.wood??.35;while(scenery.length<(M.belt?1400:M.pal==1?640:1220)&&tries++<32000){const a=30+rnd()*(W-60),b=40+rnd()*(CY-40),k=Math.sin(a/47+n)+Math.cos(b/61+a/90);
   if(Math.pow(Math.abs(a-CX)/(489*MK),3.2)+Math.pow(Math.abs(b-CY)/(797*MK),3.2)>.86)continue;if(k>w0)put(a,b,k>1.35&&!M.isle?2:1,.8+rnd()*.5);else if(rnd()<.12)put(a,b,0,1)}
  land.fill(0);for(const q of scenery)if(q[2]){const r=q[2]==2?17:14,X=q[0],Y=q[1]-6;for(let j=Math.max(0,Y-r>>3);j<=Math.min(LH-1,Y+r>>3);j++)for(let i=Math.max(0,X-r>>3);i<=Math.min(LW-1,X+r>>3);i++)if(Math.hypot(X-i*8-4,Y-j*8-4)<r)land[j*LW+i]=Math.max(land[j*LW+i],q[2])}
  for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const a=i*8+4,b=j*8+4;let v=land[j*LW+i];
@@ -689,7 +694,7 @@ function draw3(){
  if(!S)return;if(dirty){dirty=false;G.refresh(S)}const now=performance.now(),dt=Math.min(.1,(now-lastDraw)/1000);lastDraw=now;
  G.render(S,dt,{running,speed,fx,city:sel,al,sel:drag&&drag.on&&drag.ids.length?new Set(drag.ids):selA.size?selA:null,calm:matchMedia('(prefers-reduced-motion:reduce)').matches});
  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,vw,vh);
- if(G.zoom>4)for(const u of S.u)if(u.hp<.97){const[X,Y]=P(ux(u),uy(u),u.t==2?15:13.5),s=G.scaleAt(u.x,u.y);bar(X,Y,Math.max(11,9.5*s),Math.max(2.4,1.2*s),u.hp,u.hp>.4?'#9fd356':'#ff7a4a')}
+ if(G.zoom>4)for(const u of S.u)if(u.hp<.97){const[X,Y]=P(ux(u),uy(u),u.t==2?15:13.5);if(X<-20||X>vw+20||Y<-20||Y>vh+20)continue;const s=G.scaleAt(u.x,u.y);bar(X,Y,Math.max(11,9.5*s),Math.max(2.4,1.2*s),u.hp,u.hp>.4?'#9fd356':'#ff7a4a')}
  overlay();
  for(const f of fx)if(f.txt){const[X,Y]=P(f.x,f.y,12);tag(x,f.txt,X,Y-24*f.t/f.l,16,'#f3c64b')}
  for(const c of S.c)if(c.o==NO)plate(c);for(const c of S.c)if(c.o!=NO)plate(c);banners();
@@ -890,10 +895,10 @@ async function check(hand){if(!reg||!hand&&Date.now()-lastCk<15000)return;lastCk
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('pageshow',()=>check());addEventListener('online',()=>check());setInterval(()=>{if(!document.hidden)check()},120000);
 $('yeni').onclick=()=>renew(true);
 let last=0,acc=0,ui=0,sv=0,ar_=0;
-function loop(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(running){acc+=dt*speed;while(acc>1/30&&running){step(1/30);acc-=1/30}al=Math.min(1,acc*30);ui+=dt;sv+=dt;ar_+=dt;if(ar_>.3){ar_=0;armies()}if(ui>.2){ui=0;panel()}if(sv>5){sv=0;store()}}
+function loop(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(running){acc+=dt*speed;/* hesap uzarsa oyun donmasın diye biraz yavaşlar */const t0=performance.now();while(acc>1/30&&running){step(1/30);acc-=1/30;if(performance.now()-t0>14){acc=Math.min(acc,1/30);break}}al=Math.min(1,acc*30);ui+=dt;sv+=dt;ar_+=dt;if(ar_>.3){ar_=0;armies()}if(ui>.2){ui=0;panel()}if(sv>5){sv=0;store()}}
  if(sayT>0&&(sayT-=dt)<=0)$('say').style.opacity=0;draw();requestAnimationFrame(loop)}
 function boot(d){let q=d&&d.S;if(!q)try{q=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(q&&q.c&&q.u){S=Object.assign({map:0,v:[],a:[],m:[],z:[]},q);delete S.lw;if(!(S.ver>=5))migrate(S);else if(S.ver<7)grow(S);ties();mapNo=S.map;setMap(mapNo);ties();level=S.level;rivalN=Math.max(1,S.p.length-1);sel=(S.c.find(c=>c.o==0)||S.c[0]).id}else fresh(1);
+ if(q&&q.c&&q.u){S=Object.assign({map:0,v:[],a:[],m:[],z:[]},q);delete S.lw;if(!(S.ver>=5))migrate(S);else if(S.ver<8)grow(S);ties();mapNo=S.map;setMap(mapNo);ties();level=S.level;rivalN=Math.max(1,S.p.length-1);sel=(S.c.find(c=>c.o==0)||S.c[0]).id}else fresh(1);
  ro.observe($('stage'));armies();panel();$('say').style.opacity=0;menu();requestAnimationFrame(loop);document.fonts?.ready.then(()=>dirty=true)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data);
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(q=>{reg=q;const e=$('upd');if(e)e.hidden=false;check()}).catch(()=>{});/* yeni sürüm telefona indi: menüdeysek hemen geç */
