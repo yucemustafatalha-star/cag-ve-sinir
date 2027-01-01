@@ -12,6 +12,7 @@ Rise of Nations'tan (2003) ilham alan, telefonda oynanan özgün bir gerçek zam
 |---|---|
 | `index.html` | Kurallar, rakip, ekranlar ve yedek 2B çizim |
 | `grafik.js` | 3B görüntü: arazi, deniz, şehirler, askerler, efektler, kamera |
+| `haritalar.js` | Gerçek haritaların kıyıları ve şehirleri, ülke adları, bayraklar |
 | `ses.js` | Bütün sesler: silahlar, patlamalar, roketler, savaş uğultusu |
 | `sesler-16.bin` | Ses kayıtları paketi |
 | `SES-LISANS.txt` | Seslerin kaynağı ve lisansı |
@@ -25,8 +26,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 
 ## Güncelleme nasıl yapılır
 
-1. `index.html`, `grafik.js` veya `ses.js` değiştirilir.
-2. Sürüm numarası her yerde birden artırılır (17 yerine 18): `sw.js` içinde `cag-ve-sinir-v17`, `sw.js` ve `index.html` içinde `grafik.js?v=17` ve `ses.js?v=17`, `index.html` içinde `const VER=17`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+1. `index.html`, `grafik.js`, `haritalar.js` veya `ses.js` değiştirilir.
+2. Sürüm numarası her yerde birden artırılır (18 yerine 19): `sw.js` içinde `cag-ve-sinir-v18`, `sw.js` ve `index.html` içinde `haritalar.js?v=18`, `grafik.js?v=18` ve `ses.js?v=18`, `index.html` içinde `const VER=18`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -59,7 +60,9 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Saldırı sırası:** Bir ülkeye aynı anda en çok 1/2/3 (Kolay/Normal/Zor) bilgisayar ordusu yürür, toplamları da savunanın ordusunun 1/2,2/2,7 katını geçmemeye çalışır. Bilgisayarlar aralarında ancak ikisinin de başka bilgisayar düşmanı kalıyorsa barışır, böylece herkes aynı anda sana dönmez.
 - **Güven:** -100 ile 100 arası. Hediye, ortak düşman ve ittifak artırır. Şehir almak, barışı bozmak, haraç istemek ve atom bombası düşürür. Çok güçlenen ülkeye herkes soğur.
 - **Başlangıç koruması:** Rakipler ilk 330/240/140 saniye (Kolay/Normal/Zor) senin başkentine yürümez.
-- **Haritalar:** Yeşil Ada, İki Kıyı, Dağ Geçidi. Zorluk: Kolay, Normal, Zor.
+- **Ülkeler (sürüm 18):** Sıra renk sırasıdır: kırmızı Türkiye (sen), mavi Fransa, beyaz İngiltere, mor Rusya, sarı Almanya, yeşil İtalya, pembe İspanya, turkuaz Yunanistan. Rakip sayısı artınca bu sırayla katılırlar. Bayraklar ülke şeridinde, şehir levhalarında, diplomaside ve şehirlerin direğinde görünür.
+- **Gerçek haritalar (sürüm 18):** Avrupa 40, Ege ve Boğazlar 27, Karadeniz 35 şehir. Avrupa'da herkes kendi başkentinden başlar. Kuzey hep yukarıdadır, yan ekranda da dönmez. Denizler köprülerle geçilir, köprüsüz adalar yalnız görüntüdür. Hayali haritalarda başkentler ve yakın şehirler o ülkenin gerçek şehir adlarını alır.
+- **Haritalar:** Üç gerçek, sekiz hayali harita. Zorluk: Kolay, Normal, Zor.
 
 ## Kodda nereye bakmalı (`index.html`)
 
@@ -67,6 +70,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `cost`, `bcost`, `AGECOST`: fiyatlar
 - `PERK`: çağ seçimleri
 - `MAPS`, `setMap`: haritalar ve arazi
+- `haritalar.js`: `HARITA` (gerçek haritalar), `ULKE`, `SEHIR`, `TARAFSIZ` (adlar), `BAYRAK` (bayrak çizimi). Kıyılar Natural Earth verisindendir (kamu malı). Yeni ülke eklenirse `COL`, `LIGHT`, `DARK`, `INK` ve `grafik.js` içindeki `uTeam`, `uDye`, `RC`, `TC` aynı sırada olmalı
+- `shoreMap`, `shoreAt`: gerçek haritada kıyıya uzaklık. `m.su`: haritada geçilmez su var. `towns_`: hayali haritada şehir adları. `wide`: harita yan yatsın mı
 - `DEF`, `place`, `noPlace`: savunma binaları
 - `ROK`, `launch`, `blast`: roketler ve atom bombası
 - `buyPlane`, `sortie`, `fly`, `flak`, `aiAir`: hava alanı ve uçaklar
@@ -101,6 +106,7 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `smokeAt`, `dust`, `flame`, `explode`, `boom`, `thud` (taş gülle), `muzzle`, `shoot`: efektler. `fit`, `zoomAt`, `drag`: kamera.
 - `man`: gerçekçi asker modeli. `rocketG`, `missG`: roketler. `post`: ışık parlaması, renk ve keskinlik katmanı, telefon yavaşsa kapanır.
 - Arazi 54, ağaçlar 40 parçadır, ekranda görünmeyen parça çizilmez. Uzaktan bakınca ağaçların yarısı çizilir.
+- `flagM`, `flags`: şehirlerdeki gerçek bayraklar, hepsi tek çizim. `uKl`: gerçek haritada kuzeyin karı, güneyin kuraklığı (`iklim`). `tall`: yan ekranda gerçek haritanın ne kadarının sığdığı.
 - Tarla parselleri ve kaya katmanları `terMat` içinde. Ortam gölgesi `land` içinde hesaplanır. `territory`: 8 ülkenin sınırı iki dokuda tutulur.
 - `uRad`: arazideki radyasyon lekesi. `nukes` içinde `k` patlamanın büyüklüğü, `hy` hidrojen bombası.
 - `uPal`: iklim (0 yeşil, 1 çöl, 2 kar). `treeL`: uzaktan görünen sade ağaçlar. `civ`: köylüler. `supply`: ikmal arabası. `glide`: kameranın yumuşak uçuşu ve kayması.

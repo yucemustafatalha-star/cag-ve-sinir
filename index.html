@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Çağ ve Sınır</title>
-<meta name="claude:search" content="A Turkish real-time strategy game for phones, played on eight maps (great lakes, inland sea, river, desert, snowy mountains and more) with up to eight nations. The player grows cities and borders, gathers food and gold, trains infantry, archers, cavalry, siege weapons and supply wagons, moves armies by their banners, uses terrain, makes truces and alliances, advances through five ages and fights up to seven computer rivals for their capitals. Realistic 3D island map with lit terrain, sea, towns and armies of red and blue nations; pinch to zoom. An RTS, empire builder and city conquest game.">
+<meta name="claude:search" content="A Turkish real-time strategy game for phones, played on eleven maps (real coastlines of Europe, the Aegean and the Black Sea, plus lakes, river, desert, snowy mountains and more) with up to eight real countries such as Türkiye, France and the United Kingdom. The player grows cities and borders, gathers food and gold, trains infantry, archers, cavalry, siege weapons and supply wagons, moves armies by their banners, uses terrain, makes truces and alliances, advances through five ages and fights up to seven computer rivals for their capitals. Realistic 3D island map with lit terrain, sea, towns and armies of red and blue nations; pinch to zoom. An RTS, empire builder and city conquest game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -150,14 +150,17 @@ html,body{height:var(--vh,100%)}
 #veil{height:var(--vh,100%);z-index:9;padding-top:calc(12px + env(safe-area-inset-top,0px))}
 /* yan duran telefon: menü ortada, kenar boşluğu gerekmez; bilgi yazısı üstte */
 @media(orientation:landscape) and (max-height:559px){#panel{max-width:660px;padding-left:6px;padding-right:6px}#who{left:8px}#panel #adv{right:8px}#panel>#train,#panel>#build,#panel>#defs,#panel>#rox,#panel>#airr,#panel #train button,#panel #build button,#panel #defs button,#panel #rox button,#panel #airr button{height:54px}#menu,#panel #tabs button,#panel #bar button{height:42px}#panel #kinds button,#panel #ordu .four button{height:48px}#say{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}}
+.by{width:19px;height:12.7px;border-radius:2px;flex:none;box-shadow:0 0 0 1px #0006}#dip .by{width:36px;height:24px}#card #ulk{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;font-weight:700}#ulk span{display:flex;align-items:center;gap:6px}#ulk .by{width:24px;height:16px}#ulk i{width:10px;height:16px;border-radius:3px;box-shadow:0 0 0 1px #0006}
+#card #maps{grid-template-columns:repeat(12,1fr)}#card #maps button{grid-column:span 3}#card #maps button:nth-child(-n+3){grid-column:span 4;font-size:15px;padding:6px 2px}#card #maps button:nth-child(-n+3) canvas{width:78px;height:120px}
 </style>
 <div id="veil"><div id="card" role="dialog" aria-label="Menü"></div></div>
 <script src="three.min.js"></script>
-<script src="grafik.js?v=17"></script>
-<script src="ses.js?v=17"></script>
+<script src="haritalar.js?v=18"></script>
+<script src="grafik.js?v=18"></script>
+<script src="ses.js?v=18"></script>
 <script>
 {
-const VER=17;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
+const VER=18;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
 let offline='';
 const $=i=>document.getElementById(i),W=1680,H=2584,NO=9,/* NO: tarafsız */CX=W/2,CY=H/2,MK=1.5,/* MK: harita verileri 1120 x 1720 için yazıldı, bu kadar büyütülür */GX_=a=>CX+(a-560)*MK,GY_=b=>CY+(b-860)*MK,TAU=Math.PI*2;
 const AGES=['Antik Çağ','Orta Çağ','Barut Çağı','Sanayi Çağı','Modern Çağ'];
@@ -173,9 +176,9 @@ const PERK=[
 [['wall','Kalın surlar','Şehirlerin ve savunma binaların %50 dayanıklı olur'],['dmg','Barut ustaları','Ordunun hasarı %20 artar']],
 [['rail','Demiryolu','Ordun %30 hızlı yürür'],['fab','Fabrikalar','Asker eğitimi iki kat hızlanır']],
 [['prop','Yayıncılık','Sınırların genişler, düşman topraklarında iki kat yıpranır'],['mob','Seferberlik','Asker sınırın 25 artar']]];
-const COL=['#cf3a2c','#3550b5','#d99a1c','#8b3fb0','#0f9aa8','#d6548f','#d9dbd2','#4fae2c'],LIGHT=['#ee7a5f','#7d94e8','#f5cf6a','#cf93ea','#6fdbe4','#f59cc0','#ffffff','#a0e874'],DARK=['#8c2018','#21347c','#8f6208','#582374','#075b64','#8a2a56','#83867c','#2a6a14'];
+const COL=['#cf3a2c','#3550b5','#d9dbd2','#8b3fb0','#d99a1c','#4fae2c','#d6548f','#0f9aa8'],LIGHT=['#ee7a5f','#7d94e8','#ffffff','#cf93ea','#f5cf6a','#a0e874','#f59cc0','#6fdbe4'],DARK=['#8c2018','#21347c','#83867c','#582374','#8f6208','#2a6a14','#8a2a56','#075b64'];
 COL[NO]='#8c8168';LIGHT[NO]='#b9ae93';DARK[NO]='#5d5543';
-const RN=['Sen','Mavi','Sarı','Mor','Turkuaz','Pembe','Beyaz','Yeşil'],INK=['#ffd6c8','#cfdaff','#ffeab0','#ecd0ff','#c4f6fa','#ffd3e4','#ffffff','#d8ffc2'];INK[NO]='#fff3cf';
+const RN=ULKE,/* ülke adları haritalar.js içinde */dark=o=>o==2||o==4,/* beyaz ve sarı üstüne koyu yazı */INK=['#ffd6c8','#cfdaff','#ffffff','#ecd0ff','#ffeab0','#d8ffc2','#ffd3e4','#c4f6fa'];INK[NO]='#fff3cf';
 /* sites: ilk şehir senin başkentin. caps[n]: n rakip varken başkent olan şehirlerin sırası */
 const MAPS=[
 {name:'Yeşil Ada',note:'Açık arazi, otuz bir şehir',caps:[[18],[15,17],[8,10,18],[15,8,17,10],[5,13,14,4,18],[13,5,9,14,4,18],[5,13,14,4,9,26,25]],sites:[[560,1566,'Akçahan'],[274,1414,'Göksırt'],[846,1414,'Yeltepe'],[560,1280,'Kavaklı'],[191,1138,'Pınarbaşı'],[929,1138,'Çınarlı'],[414,1052,'Sazova'],[706,1052,'Elmalı'],[163,860,'Kocatepe'],[560,860,'Taşburç'],[957,860,'Bozkır'],[414,668,'Gölköy'],[706,668,'Karaağaç'],[191,582,'Kumova'],[929,582,'Demirsu'],[274,306,'Akdere'],[560,440,'Ilgaz'],[846,306,'Doruk'],[560,154,'Karasur'],[360,860,'Yenice'],[760,860,'Söğütlü'],[360,480,'Aksu'],[760,480,'Gümüşlü'],[360,1240,'Kayalı'],[760,1240,'Ardıçlı'],[370,140,'Kızıltepe'],[750,140,'Sarıçam'],[370,1580,'Pazarköy'],[750,1580,'Dereli'],[450,300,'Kıyıköy'],[670,300,'Bağlıca']],roads:[[0,1],[0,2],[0,3],[1,4],[2,5],[3,6],[3,7],[4,8],[5,10],[6,9],[7,9],[9,11],[9,12],[8,13],[10,14],[11,16],[12,16],[13,15],[14,17],[15,18],[16,18],[17,18],[4,6],[5,7],[8,19],[6,19],[10,20],[7,20],[15,21],[11,21],[17,22],[12,22],[1,23],[6,23],[2,24],[7,24],[25,29],[18,25],[26,30],[18,26],[0,27],[1,27],[0,28],[2,28],[15,29],[16,29],[17,30],[16,30]]},
@@ -190,33 +193,42 @@ MAPS.push(
 {name:'Büyük Çöl',note:'Açık arazi, atlılar üstün, vahalar çevresinde şehirler',pal:1,wood:1.5,half:[[560,1560],[270,1450],[850,1450],[420,1270],[720,1270],[180,1180],[940,1180],[560,1080]],mid:[[560,860],[250,860],[870,860]],lakes:[[395,1075,44,33],[655,1425,36,28]]},
 {name:'İç Deniz',note:'Ortadaki ada her yere köprüyle bağlı, kim tutarsa üstün',pal:0,wood:.75,half:[[560,1560],[280,1480],[840,1480],[560,1310],[185,1270],[935,1270],[150,1010],[970,1010]],mid:[[560,860]],lakes:[[560,860,300,290]],isle:[560,860,125,110],span:[[16,3],[16,11]]},
 {name:'Karlı Dağlar',note:'Ortada yüksek dağlar, dar geçitler',pal:2,wood:.55,half:[[560,1550],[270,1430],[850,1430],[560,1290],[190,1180],[930,1180],[400,1080],[720,1080]],mid:[[560,860],[170,860],[950,860]],ridge:[[[285,965],[490,975]],[[630,975],[835,965]]]});
-const ORDER=[3,6,4,5,7,0,1,2];/* menüdeki sıra */
+MAPS.push(...HARITA);/* gerçek haritalar: 8 Avrupa, 9 Ege, 10 Karadeniz */
+const ORDER=[8,9,10,3,6,4,5,7,0,1,2];/* menüdeki sıra */
 const RARE={ipek:['İpek','saniyede +3 altın','#f3c64b'],tuz:['Tuz','saniyede +3 yiyecek','#ffffff'],demir:['Demir','ordunun hasarı %12 artar','#aab8c4'],at:['Yılkı','atlılar %25 ucuzlar','#d9925a']};
-const segD=(a,b,A,B)=>{const ex=B[0]-A[0],ey=B[1]-A[1],t=Math.max(0,Math.min(1,((a-A[0])*ex+(b-A[1])*ey)/(ex*ex+ey*ey||1)));return Math.hypot(a-A[0]-ex*t,b-A[1]-ey*t)};
+const D0=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),segD=(a,b,A,B)=>{const ex=B[0]-A[0],ey=B[1]-A[1],t=Math.max(0,Math.min(1,((a-A[0])*ex+(b-A[1])*ey)/(ex*ex+ey*ey||1)));return Math.hypot(a-A[0]-ex*t,b-A[1]-ey*t)};
+/* gerçek haritada kıyıya uzaklık: 8 birimlik karelerin köşelerinde bir kez hesaplanır, arası doldurulur. 72 birimden uzağı 72 sayılır */
+const DW=W/8+1,DH=H/8+1,FAR=72;
+function shoreMap(m){const f=new Float32Array(DW*DH).fill(FAR),X=Array.from({length:DH},()=>[]);
+ for(const t of m.kara.split('|')){const v=t.match(/-?\d+/g).map(Number),p=[];let a=0,b=0;for(let i=0;i<v.length;i+=2){a+=v[i];b+=v[i+1];p.push([GX_(a),GY_(b)])}
+  p.forEach((A,k)=>{const B=p[(k+1)%p.length],x0=Math.max(0,Math.ceil((Math.min(A[0],B[0])-FAR)/8)),x1=Math.min(DW-1,(Math.max(A[0],B[0])+FAR)/8|0),y0=Math.max(0,Math.ceil((Math.min(A[1],B[1])-FAR)/8)),y1=Math.min(DH-1,(Math.max(A[1],B[1])+FAR)/8|0);
+   for(let j=y0;j<=y1;j++){for(let i=x0;i<=x1;i++){const d=segD(i*8,j*8,A,B),n=j*DW+i;if(d<f[n])f[n]=d}if(A[1]>j*8!=B[1]>j*8)X[j].push(A[0]+(B[0]-A[0])*(j*8-A[1])/(B[1]-A[1]))}})}
+ X.forEach((l,j)=>{l.sort((a,b)=>a-b);for(let k=0;k+1<l.length;k+=2)for(let i=Math.max(0,Math.ceil(l[k]/8));i<DW&&i*8<=l[k+1];i++)f[j*DW+i]*=-1});return f}
+const shoreAt=(m,a,b)=>{const f=m.df||(m.df=shoreMap(m)),x=Math.max(0,Math.min(DW-1.001,a/8)),y=Math.max(0,Math.min(DH-1.001,b/8)),i=x|0,j=y|0,n=j*DW+i,u=x-i,v=y-j;return(f[n]*(1-u)+f[n+1]*u)*(1-v)+(f[n+DW]*(1-u)+f[n+DW+1]*u)*v};
 /* suyun içinde artı, karada eksi: kıyıya uzaklık */
-const wetIn=(m,a,b)=>{let d=-999;if(m.lakes)for(const[x,y,p,q]of m.lakes){const t=Math.atan2(b-y,a-x),k=Math.hypot((a-x)/p,(b-y)/q)/(1+.07*Math.sin(t*3+x)+.05*Math.sin(t*5+y));d=Math.max(d,(1-k)*Math.min(p,q))}
+const wetIn=(m,a,b)=>{let d=m.kara?shoreAt(m,a,b):-999;if(m.lakes)for(const[x,y,p,q]of m.lakes){const t=Math.atan2(b-y,a-x),k=Math.hypot((a-x)/p,(b-y)/q)/(1+.07*Math.sin(t*3+x)+.05*Math.sin(t*5+y));d=Math.max(d,(1-k)*Math.min(p,q))}
  if(m.isle){const[x,y,p,q]=m.isle,t=Math.atan2(b-y,a-x);d=Math.min(d,(Math.hypot((a-x)/p,(b-y)/q)/(1+.06*Math.sin(t*4+1))-1)*Math.min(p,q))}
  if(m.rivers)for(const[w,p]of m.rivers)for(let i=1;i<p.length;i++)d=Math.max(d,w-segD(a,b,p[i-1],p[i]));return d};
 const roadAt=(m,i,j,t)=>{const A=m.sites[i],B=m.sites[j],x=(A[0]+B[0])/2+(i%2?14:-14),y=(A[1]+B[1])/2;return[(1-t)*(1-t)*A[0]+2*t*(1-t)*x+t*t*B[0],(1-t)*(1-t)*A[1]+2*t*(1-t)*y+t*t*B[1]]};
 /* şehirlerin arası açılsın diye bütün harita verileri merkeze göre büyütülür */
 for(const m of MAPS){const g=q=>[GX_(q[0]),GY_(q[1]),...q.slice(2)],e=q=>[GX_(q[0]),GY_(q[1]),q[2]*MK,q[3]*MK];for(const k of['sites','half','mid'])if(m[k])m[k]=m[k].map(g);if(m.lakes)m.lakes=m.lakes.map(e);if(m.isle)m.isle=e(m.isle);if(m.rivers)m.rivers=m.rivers.map(([w,p])=>[w,p.map(g)]);if(m.ridge)m.ridge=m.ridge.map(r=>r.map(g));if(m.bridge)m.bridge=m.bridge.map(GX_)}
-MAPS.forEach((m,no)=>{m.br=[];if(m.half){const mir=q=>[W-q[0],H-q[1],...q.slice(2)];
-  if(m.lakes)m.lakes=m.isle?m.lakes:[...m.lakes,...m.lakes.map(mir)];if(m.ridge)m.ridge=[...m.ridge,...m.ridge.map(r=>r.map(mir))];
+MAPS.forEach((m,no)=>{m.br=[];m.su=!!(m.half||m.kara);if(m.su){const K=m.kara,mir=q=>[W-q[0],H-q[1],...q.slice(2)];
+  if(!K){if(m.lakes)m.lakes=m.isle?m.lakes:[...m.lakes,...m.lakes.map(mir)];if(m.ridge)m.ridge=[...m.ridge,...m.ridge.map(r=>r.map(mir))];
   /* nehri aynala ve yumuşat */
-  if(m.rivers)m.rivers=m.rivers.map(([w,p])=>{const q=[...p,...p.slice(0,-1).reverse().map(mir)],o=[];for(let i=0;i<q.length-1;i++){const a=q[Math.max(0,i-1)],b=q[i],c=q[i+1],d=q[Math.min(q.length-1,i+2)];for(let k=0;k<6;k++){const t=k/6;o.push([0,1].map(e=>.5*(2*b[e]+(c[e]-a[e])*t+(2*a[e]-5*b[e]+4*c[e]-d[e])*t*t+(3*b[e]-a[e]-3*c[e]+d[e])*t*t*t)))}}o.push(q[q.length-1]);return[w,o]});
-  const S0=[...m.half,...m.half.map(mir),...m.mid];m.sites=S0.map(([x,y],i)=>[x,y,i?POOL[1+(i*5+no*7)%(POOL.length-1)]:POOL[0]]);
+  if(m.rivers)m.rivers=m.rivers.map(([w,p])=>{const q=[...p,...p.slice(0,-1).reverse().map(mir)],o=[];for(let i=0;i<q.length-1;i++){const a=q[Math.max(0,i-1)],b=q[i],c=q[i+1],d=q[Math.min(q.length-1,i+2)];for(let k=0;k<6;k++){const t=k/6;o.push([0,1].map(e=>.5*(2*b[e]+(c[e]-a[e])*t+(2*a[e]-5*b[e]+4*c[e]-d[e])*t*t+(3*b[e]-a[e]-3*c[e]+d[e])*t*t*t)))}}o.push(q[q.length-1]);return[w,o]})}
+  const S0=K?m.sites:[...m.half,...m.half.map(mir),...m.mid];if(!K)m.sites=S0.map(([x,y],i)=>[x,y,i?POOL[1+(i*5+no*7)%(POOL.length-1)]:POOL[0]]);
   /* yollar: araya başka şehir girmeyen komşular */
   m.roads=[];const n=S0.length;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=S0[i],B=S0[j],x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,r=Math.hypot(A[0]-B[0],A[1]-B[1])/2;if(S0.some((q,k)=>k!=i&&k!=j&&Math.hypot(q[0]-x,q[1]-y)<r-1))continue;
-   const sp=m.span&&m.span.some(q=>q.includes(i)&&q.includes(j));let bad=false;if(!sp&&m.lakes)for(let t=0;t<=1;t+=.04){const q=roadAt(m,i,j,t);if(wetIn(m,...q)>-12)bad=true}if(!bad)m.roads.push([i,j])}
+   const sp=m.span&&m.span.some(q=>q.includes(i)&&q.includes(j));let bad=false;/* gerçek haritada dar sulardan yol geçer, köprüsü kendiliğinden kurulur */if(K&&!sp){let w=0;for(let t=0;t<=1;t+=.02){const q=roadAt(m,i,j,t);if(wetIn(m,...q)>-2&&Math.min(D0(q,A),D0(q,B))>38)w+=r*.04}bad=w>75}else if(!sp&&m.lakes)for(let t=0;t<=1;t+=.04){const q=roadAt(m,i,j,t);if(wetIn(m,...q)>-12)bad=true}if(!bad)m.roads.push([i,j])}if(K)for(const q of m.span)if(!m.roads.some(a=>a.includes(q[0])&&a.includes(q[1])))m.roads.push(q);
   /* başkentler: birbirinden en uzak şehirler */
   const D=(i,j)=>Math.hypot(S0[i][0]-S0[j][0],S0[i][1]-S0[j][1]),low=L=>{let v=1e9;for(let a=0;a<L.length;a++)for(let b=0;b<a;b++)v=Math.min(v,D(L[a],L[b]));return v},can=[...S0.keys()].filter(i=>i&&(!m.isle||i<n-1));
-  m.caps=[1,2,3,4,5,6,7].map(k=>{const L=[0];while(L.length<=k)L.push(can.filter(i=>!L.includes(i)).sort((a,b)=>Math.min(...L.map(q=>D(q,b)))-Math.min(...L.map(q=>D(q,a))))[0]);
+  m.caps=[1,2,3,4,5,6,7].map(k=>{if(K)return m.home.slice(1,k+1);const L=[0];while(L.length<=k)L.push(can.filter(i=>!L.includes(i)).sort((a,b)=>Math.min(...L.map(q=>D(q,b)))-Math.min(...L.map(q=>D(q,a))))[0]);
    for(let r=0;r<3;r++)for(let a=1;a<L.length;a++)for(const c of can)if(!L.includes(c)){const Q=L.slice();Q[a]=c;if(low(Q)>low(L)+1)L[a]=c}return L.slice(1).sort((a,b)=>D(0,b)-D(0,a))});
   /* yolun suyu kestiği yere köprü */
   for(const[i,j]of m.roads){let a=null;for(let k=0;k<=200;k++){const q=roadAt(m,i,j,k/200),w=wetIn(m,...q)>-2;if(w&&!a)a=q;if(!w&&a){m.br.push({x:(a[0]+q[0])/2,y:(a[1]+q[1])/2,r:Math.atan2(q[0]-a[0],q[1]-a[1]),len:Math.hypot(q[0]-a[0],q[1]-a[1])+20,w:10});a=null}}}}
  /* özel kaynaklar: hiçbir maçta başkent olmayan şehirlere */
  m.rare={};const far2=m.sites.map((q,i)=>i).filter(i=>i&&!m.caps.slice(0,4).some(c=>c.includes(i))).sort((a,b)=>Math.abs(m.sites[a][1]-CY)-Math.abs(m.sites[b][1]-CY)||a-b),K=Object.keys(RARE);far2.slice(0,m.sites.length>20?8:6).forEach((i,k)=>m.rare[i]=K[k%4])});
-let SITES=MAPS[0].sites,ROADS=MAPS[0].roads,M=MAPS[0],scenery=[],LW=W>>3,LH=H>>3,land=new Uint8Array(LW*LH),mapNo=3;
+let SITES=MAPS[0].sites,ROADS=MAPS[0].roads,M=MAPS[0],scenery=[],LW=W>>3,LH=H>>3,land=new Uint8Array(LW*LH),mapNo=8;
 const riverY=a=>CY+89*MK*Math.sin((a-CX)/(161*MK));
 const wet=(a,b)=>wetIn(M,a,b);
 /* arazi: 0 düz, 1 orman, 2 dağ, 3 sığ nehir, 4 deniz ve göl (geçilmez) */
@@ -337,10 +349,15 @@ const rivals=()=>S.p.map((p,i)=>i).filter(i=>i&&!S.p[i].out),army=o=>S.u.filter(
 const pay=(o,[f,g],dry)=>{const p=S.p[o];if(p.f<f||p.g<g)return false;if(!dry){p.f-=f;p.g-=g}return true};
 const spawn=(o,t,x,y)=>S.u.push({id:S.n++,o,t,x,y,hp:1,tx:x,ty:y,run:0,cd:0,face:o?1:-1});
 
+const dry=(x,y)=>{let n=0;for(let i=-4;i<5;i++)if(terr(x+i*17,y)<4)n++;return n};
+/* hayali haritada başkentler gerçek adını alır, en yakın şehirler o ülkenin, kalanlar tarafsız ülkelerin */
+function towns_(cs){const left=S.c.filter(c=>!cs.includes(c.id)),N=Math.min(5,left.length/cs.length*.7|0);cs.forEach((i,o)=>S.c[i].name=SEHIR[o][0]);
+ for(let k=1;k<=N;k++)cs.forEach((i,o)=>{const a=S.c[i],c=left.sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)).shift();if(c)c.name=SEHIR[o][k]});left.sort((a,b)=>a.id-b.id).forEach((c,i)=>{if(TARAFSIZ[i])c.name=TARAFSIZ[i]})}
 function fresh(lv,mp=mapNo,n=rivalN){mapNo=mp;setMap(mp);const cs=[0,...MAPS[mp].caps[n-1]],P=[...cs.keys()];
  S={ver:8,map:mp,gov:1,rep:0,tm:P.map(i=>i),pc:{},op:P.map(o=>P.map(a=>o==a?0:(Math.random()*30-(a?12:[4,12,22][lv]))|0)),off:null,jt:{},gw:{},ch:P.map(()=>Math.random()*4|0),v:[],d:[],b:[],a:[],m:[],z:[],level:lv,time:0,n:1,over:null,choose:false,u:[],p:P.map(()=>({f:240,g:180,age:0,at:0,perks:[],ask:0,ta:0})),ai:P.map(i=>({rest:[75,40,20][lv]+i*8})),
  c:SITES.map(([x,y,name],i)=>{const o=cs.indexOf(i);return{id:i,x,y,name,o:o<0?NO:o,cap:o>=0,home:o,farm:0,market:0,wall:0,q:[],qt:0,hit:-9,hp:1,cd:0}})};
- for(const o of P){const c=S.c[cs[o]],q=c.y>CY?-1:1;for(let i=0;i<9;i++)spawn(o,[0,0,0,0,1,1,1,2,3][i],c.x-68+i*17,c.y+q*58)}
+ for(const o of P){const c=S.c[cs[o]],q=c.y>CY?-1:1,y=[58,-58,46,-46].map(d=>c.y+q*d).sort((a,b)=>dry(c.x,b)-dry(c.x,a))[0];for(let i=0;i<9;i++){let X=c.x-68+i*17;for(let k=0;k<8&&terr(X,y)==4;k++)X+=(c.x-X)*.3;spawn(o,[0,0,0,0,1,1,1,2,3][i],X,y)}}
+ if(!M.kara)towns_(cs)
  sel=0;selD=null;selA.clear();tab='asker';roxOn=false;mode=null;fx=[];dirty=true;news_=[];AR=[];ties()}
 /* eski sürümlerde kaydedilmiş maçı yeni haritaya taşır */
 function migrate(q){const v4=q.ver==4,v3=q.ver==3,K=W/(v4?880:v3?640:480),L=H/(v4?1360:v3?1000:760),old=q.c.map(c=>v4?{...c}:{...c,o:c.o==2?NO:c.o,home:c.cap?(c.name=='Karasur'?1:0):-1});
@@ -582,23 +599,26 @@ const P=(a,b,h=0)=>G?G.project(a,b,h):flip?[ox+(H-b)*sc,oy+a*sc]:[ox+a*sc,oy+b*s
 const inv=(a,b)=>G?G.pick(a,b):flip?[(b-oy)/sc,H-(a-ox)/sc]:[(a-ox)/sc,(b-oy)/sc];
 const world=c=>flip?c.transform(0,sc,-sc,0,ox+H*sc,oy):c.transform(sc,0,0,sc,ox,oy);
 let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
-const coast=(()=>{const p=[];for(let i=0;i<72;i++){const a=i/72*TAU,k=1+.035*Math.sin(a*5+1)+.025*Math.sin(a*9)+.015*Math.sin(a*14+2),q=(v,n)=>Math.sign(v)*Math.pow(Math.abs(v),n);p.push([CX+514*MK*k*q(Math.cos(a),.62),CY+822*MK*k*q(Math.sin(a),.62)])}return p})();
+/* deniz çerçevesi: hayali haritalar yuvarlak ada, gerçek haritalar köşeli çerçeve (e: köşelik, k: kenarın dalgası) */
+const ring=(e,k0)=>{const p=[];for(let i=0;i<72;i++){const a=i/72*TAU,k=1+k0*(.035*Math.sin(a*5+1)+.025*Math.sin(a*9)+.015*Math.sin(a*14+2)),q=(v,n)=>Math.sign(v)*Math.pow(Math.abs(v),n);p.push([CX+514*MK*k*q(Math.cos(a),e),CY+822*MK*k*q(Math.sin(a),e)])}return p},coast0=ring(.62,1),coastK=ring(.34,.4);let coast=coast0;
 function shore(c,g=0){c.beginPath();coast.forEach(([a,b],i)=>{const d=Math.hypot(a-CX,b-CY),n=coast[(i+1)%72],e=Math.hypot(n[0]-CX,n[1]-CY),A=CX+(a-CX)*(1+g/d),B=CY+(b-CY)*(1+g/d),C=CX+(n[0]-CX)*(1+g/e),D=CY+(n[1]-CY)*(1+g/e);i?c.quadraticCurveTo(A,B,(A+C)/2,(B+D)/2):c.moveTo((A+C)/2,(B+D)/2)});c.closePath()}
-function setMap(n){M=MAPS[n]||MAPS[0];SITES=M.sites;ROADS=M.roads;scenery=[];rs=7+n*31;let tries=0;
- const put=(a,b,k,z)=>{if(SITES.some(q=>Math.hypot(q[0]-a,q[1]-b)<(k==2?94:54))||M.half&&(wet(a,b)>(k==2?-26:-12)||k==2&&M.roads.some(([i,j])=>segD(a,b,SITES[i],SITES[j])<34))||(M.river&&Math.abs(b-riverY(a))<30))return;scenery.push([a,b,k,z],[W-a,H-b,k,z])};
+function setMap(n){M=MAPS[n]||MAPS[0];coast=M.kara?coastK:coast0;SITES=M.sites;ROADS=M.roads;scenery=[];rs=7+n*31;let tries=0;
+ const put=(a,b,k,z)=>{if(SITES.some(q=>Math.hypot(q[0]-a,q[1]-b)<(k==2?94:54))||M.su&&(wet(a,b)>(k==2?-26:-12)||k==2&&M.roads.some(([i,j])=>segD(a,b,SITES[i],SITES[j])<34))||(M.river&&Math.abs(b-riverY(a))<30))return;scenery.push([a,b,k,z]);if(!M.kara)scenery.push([W-a,H-b,k,z])};
  if(M.belt)for(let a=GX_(250);a<GX_(478);a+=19)for(let b=GY_(776);b<GY_(944);b+=20)put(a+rnd()*7,b+rnd()*7,2,1+rnd()*.35);
  if(M.ridge)for(const r of M.ridge)for(let i=1;i<r.length;i++){const A=r[i-1],B=r[i],n=Math.hypot(B[0]-A[0],B[1]-A[1])/17;for(let k=0;k<=n;k++)for(const e of[-20,0,20])put(A[0]+(B[0]-A[0])*k/n+rnd()*8,A[1]+(B[1]-A[1])*k/n+e+rnd()*8,2,1+rnd()*.4)}
- const w0=M.wood??.35;while(scenery.length<(M.belt?1400:M.pal==1?640:1220)&&tries++<32000){const a=30+rnd()*(W-60),b=40+rnd()*(CY-40),k=Math.sin(a/47+n)+Math.cos(b/61+a/90);
-  if(Math.pow(Math.abs(a-CX)/(489*MK),3.2)+Math.pow(Math.abs(b-CY)/(797*MK),3.2)>.86)continue;if(k>w0)put(a,b,k>1.35&&!M.isle?2:1,.8+rnd()*.5);else if(rnd()<.12)put(a,b,0,1)}
+ const w0=M.wood??.35;while(scenery.length<(M.belt?1400:M.pal==1?640:1220)&&tries++<32000){const a=30+rnd()*(W-60),b=40+rnd()*(M.kara?H-80:CY-40),k=Math.sin(a/47+n)+Math.cos(b/61+a/90);
+  const E=M.kara?5.9:3.2;if(Math.pow(Math.abs(a-CX)/(489*MK),E)+Math.pow(Math.abs(b-CY)/(797*MK),E)>.86)continue;if(k>w0)put(a,b,k>1.35&&!M.isle&&!M.kara?2:1,.8+rnd()*.5);else if(rnd()<.12)put(a,b,0,1)}
  land.fill(0);for(const q of scenery)if(q[2]){const r=q[2]==2?17:14,X=q[0],Y=q[1]-6;for(let j=Math.max(0,Y-r>>3);j<=Math.min(LH-1,Y+r>>3);j++)for(let i=Math.max(0,X-r>>3);i<=Math.min(LW-1,X+r>>3);i++)if(Math.hypot(X-i*8-4,Y-j*8-4)<r)land[j*LW+i]=Math.max(land[j*LW+i],q[2])}
  for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const a=i*8+4,b=j*8+4;let v=land[j*LW+i];
-  if(M.river&&Math.abs(b-riverY(a))<12&&!M.bridge.some(q=>Math.abs(q-a)<17)&&Math.hypot(a-CX,b-CY)>42)v=3;land[j*LW+i]=!inland(a,b)||M.half&&wet(a,b)>1?4:v}
+  if(M.river&&Math.abs(b-riverY(a))<12&&!M.bridge.some(q=>Math.abs(q-a)<17)&&Math.hypot(a-CX,b-CY)>42)v=3;land[j*LW+i]=!inland(a,b)||M.su&&wet(a,b)>1?4:v}
  for(const q of M.br)for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const a=i*8+4-q.x,b=j*8+4-q.y,u=a*Math.sin(q.r)+b*Math.cos(q.r),v=a*Math.cos(q.r)-b*Math.sin(q.r);if(Math.abs(u)<q.len/2+6&&Math.abs(v)<12)land[j*LW+i]=0}
  for(const[a,b]of SITES)for(let j=-5;j<6;j++)for(let i=-5;i<6;i++){const k=cell(a+i*8,b+j*8);if(i*i+j*j<26&&land[k]==4)land[k]=0}
- fields.clear();mapBg=null;dirty=true;
- if(G)G.setMap({no:n,M,SITES,ROADS,scenery,coast,riverY,age,rad,dead,wet,roadAt})}
+ fields.clear();if(M.kara){/* yürüyerek varılamayan adalar yalnız görüntüdür */const f=field(SITES[0][0],SITES[0][1]);for(let i=0;i<f.length;i++)if(f[i]>=1e9)land[i]=4;fields.clear()}mapBg=null;dirty=true;
+ if(G)G.setMap({no:n,M,SITES,ROADS,scenery,coast,riverY,age,rad,dead,wet,roadAt});if(G&&flip!=wide())size()}
+/* yan duran ekranda hayali haritalar yan yatar, gerçek haritalarda kuzey hep yukarıdadır */
+const wide=()=>vw>vh*1.05&&!M.kara;
 let mapBg=null;/* küçük haritanın değişmeyen kısmı */
-function mapPic(c,m,n,w){const g=c.getContext('2d'),k=w/W;g.setTransform(k,0,0,k,0,0);shore(g,-2);g.fillStyle=['#6f9440','#c9a565','#cfdbe4'][m.pal||0];g.fill();g.save();g.clip();g.fillStyle='#2f8a9c';if(m.half)for(let b=0;b<H;b+=14)for(let a=0;a<W;a+=14)if(wetIn(m,a+7,b+7)>0)g.fillRect(a,b,15,15);if(m.river){g.strokeStyle='#2f8a9c';g.lineWidth=26;g.beginPath();for(let a=0;a<=W;a+=20)a?g.lineTo(a,riverY(a)):g.moveTo(a,riverY(a));g.stroke()}
+function mapPic(c,m,n,w){const g=c.getContext('2d'),k=w/W,c0=coast;coast=m.kara?coastK:coast0;g.setTransform(k,0,0,k,0,0);shore(g,-2);coast=c0;g.fillStyle=['#6f9440','#c9a565','#cfdbe4'][m.pal||0];g.fill();g.save();g.clip();if(m.iklim){const t=g.createLinearGradient(0,0,0,H);t.addColorStop(0,'#d5dfe2');const y=q=>Math.max(0,Math.min(1,GY_(q)/H));t.addColorStop(y(m.iklim[1]),'#d5dfe2');t.addColorStop(y(m.iklim[0]),'#6f9440');t.addColorStop(y(m.iklim[2]),'#7f9a45');t.addColorStop(1,'#b9a25a');g.fillStyle=t;g.fillRect(0,0,W,H)}g.fillStyle='#2f8a9c';if(m.su){const d=1/k;for(let j=0;j*d<H;j++)for(let i=0;i<w;i++)if(wetIn(m,(i+.5)*d,(j+.5)*d)>0)g.fillRect(i*d,j*d,d,d)}if(m.river){g.strokeStyle='#2f8a9c';g.lineWidth=26;g.beginPath();for(let a=0;a<=W;a+=20)a?g.lineTo(a,riverY(a)):g.moveTo(a,riverY(a));g.stroke()}
  g.strokeStyle='#5b3d1d';for(const q of m.br){g.lineWidth=26;g.beginPath();g.moveTo(q.x-Math.sin(q.r)*q.len/2,q.y-Math.cos(q.r)*q.len/2);g.lineTo(q.x+Math.sin(q.r)*q.len/2,q.y+Math.cos(q.r)*q.len/2);g.stroke()}
  const pk=(a,b)=>{g.fillStyle='#7d7568';g.beginPath();g.moveTo(a-34,b+22);g.lineTo(a,b-34);g.lineTo(a+34,b+22);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(a-12,b-14);g.lineTo(a,b-34);g.lineTo(a+12,b-14);g.fill()};if(m.ridge)for(const r of m.ridge)for(let i=0;i<4;i++)pk(r[0][0]+(r[1][0]-r[0][0])*i/3,r[0][1]+(r[1][1]-r[0][1])*i/3);if(m.belt)for(const a of[300,420,700,820])pk(GX_(a),CY);g.restore();if(n!=null)m.sites.forEach((q,i)=>{const o=i==0?0:m.caps[n-1].indexOf(i)+1;g.fillStyle=o||!i?COL[o]:'#fff8e6';g.beginPath();g.arc(q[0],q[1],o||!i?52:22,0,TAU);g.fill();if(o||!i){g.strokeStyle='#fff';g.lineWidth=12;g.stroke()}})}
 function bake(){
@@ -615,7 +635,7 @@ function bake(){
  for(let j=0;j<th;j++)for(let i=0;i<tw;i++)own[j*tw+i]=near(i*2,j*2);
  const RGB=COL.slice(0,8).map(c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)));
  for(let j=2;j<th-2;j++)for(let i=2;i<tw-2;i++){const n=j*tw+i,o=own[n];if(o>7)continue;const ed=own[n-2]!=o||own[n+2]!=o||own[n-2*tw]!=o||own[n+2*tw]!=o;im.data.set([...RGB[o],ed?235:68],n*4)}
- tc.putImageData(im,0,0);c.drawImage(t,0,0,W,H);if(M.half){c.fillStyle='#2f8f94';for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)if(land[j*LW+i]==4)c.fillRect(i*8-.5,j*8-.5,9,9)}
+ tc.putImageData(im,0,0);c.drawImage(t,0,0,W,H);if(M.su){c.fillStyle='#2f8f94';for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)if(land[j*LW+i]==4)c.fillRect(i*8-.5,j*8-.5,9,9)}
  c.strokeStyle='#e9d79a';c.lineWidth=3;c.setLineDash([7,6]);for(const[a,b]of ROADS){const A=SITES[a],B=SITES[b];c.beginPath();c.moveTo(A[0],A[1]);c.quadraticCurveTo((A[0]+B[0])/2+(a%2?14:-14),(A[1]+B[1])/2,B[0],B[1]);c.stroke()}
  if(M.river){c.setLineDash([]);for(const a of M.bridge){const b=riverY(a);c.fillStyle='#5b3d1d';c.fillRect(a-14,b-21,28,42);c.fillStyle='#c39a5b';c.fillRect(a-10,b-21,20,42);c.fillStyle='#8d6b34';for(let q=-18;q<20;q+=6)c.fillRect(a-10,b+q,20,1.5)}}
  c.restore();c.restore();
@@ -681,15 +701,15 @@ const mean=a=>{let X=0,Y=0,n=0;for(const u of a.us)if(u.hp>0){X+=ux(u);Y+=uy(u);
 function banners(){hits=[];const L=AR.map(a=>{const[X,Y]=P(...mean(a),24);return{a,X,Y:Y-8}}).filter(q=>(q.a.n>2||q.a.o==0||!G||G.zoom>2.3)&&q.X>-40&&q.X<vw+40&&q.Y>-30&&q.Y<vh+40).sort((p,q)=>q.a.n-p.a.n),put=[];
  for(const q of L){const a=q.a,big=a.us.some(u=>selA.has(u.id)),k=a.n<3&&!big?.82:1,w=(a.n>9?48:41)*k,h=22*k;for(let i=0;i<4;i++){const o=put.find(r=>Math.abs(r.X-q.X)<(r.w+w)/2+1&&Math.abs(r.Y-q.Y)<h+5);if(!o)break;q.Y=o.Y-(h+7)}put.push({X:q.X,Y:q.Y,w});
   x.save();x.translate(q.X,q.Y);x.fillStyle='#120c06';x.beginPath();x.moveTo(-5,h/2);x.lineTo(5,h/2);x.lineTo(0,h/2+7);x.fill();x.beginPath();x.roundRect(-w/2-2,-h/2-2,w+4,h+4,7);x.fillStyle=big?'#ffe9a0':'#120c06';x.fill();x.beginPath();x.roundRect(-w/2,-h/2,w,h,5);x.fillStyle=COL[a.o];x.fill();
-  const ink=a.o==6||a.o==2?'#1d160a':'#fff';glyph(x,a.top,-w/2+11*k,-1.5*k,.78*k,ink);x.fillStyle=ink;x.font=`800 ${15*k}px "Alegreya Sans",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(a.n,w/2-13*k,-1*k);x.textBaseline='alphabetic';
+  const ink=dark(a.o)?'#1d160a':'#fff';glyph(x,a.top,-w/2+11*k,-1.5*k,.78*k,ink);x.fillStyle=ink;x.font=`800 ${15*k}px "Alegreya Sans",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(a.n,w/2-13*k,-1*k);x.textBaseline='alphabetic';
   x.fillStyle='#0009';x.fillRect(-w/2+3,h/2-4,w-6,2.6);x.fillStyle=a.hp>.45?'#c9f58a':'#ffb09a';x.fillRect(-w/2+3,h/2-4,(w-6)*a.hp,2.6);
   if(a.fi||a.at){x.beginPath();x.arc(w/2,-h/2,7.5,0,TAU);x.fillStyle=a.fi?'#c22f22':'#6a4a12';x.fill();x.strokeStyle='#fff';x.lineWidth=1.8;x.lineCap='round';if(a.fi){x.beginPath();x.moveTo(w/2-3,-h/2-3);x.lineTo(w/2+3,-h/2+3);x.moveTo(w/2+3,-h/2-3);x.lineTo(w/2-3,-h/2+3);x.stroke()}else{x.beginPath();x.moveTo(w/2,-h/2-4);x.lineTo(w/2,-h/2+1);x.moveTo(w/2,-h/2+4);x.lineTo(w/2,-h/2+4.1);x.stroke()}}
   x.restore();hits.push({a,x:q.X,y:q.Y,w:w+14,h:h+18})}}
 /* şehir levhası: renk sahibi, yıldız başkent, nokta özel kaynak */
 function plate(c){const s=G.scaleAt(c.x,c.y),far=G.zoom<1.7,[X,Y]=P(c.x,c.y+(flip?0:c.cap?37:31)),px=far?(c.o==NO?11.5:12.5):Math.min(17,Math.max(14,11*s)),y=Y+(flip?(c.cap?37:31)*s*.85:0)+px*.5;if(X<-80||X>vw+80||y<-30||y>vh+30)return;const rr=M.rare[c.id],t=c.name;
- x.font=`800 ${px}px "Alegreya Sans",sans-serif`;x.textAlign='left';const tw=x.measureText(t).width,L=c.cap?px*.95:0,D=rr?px*.8:0,w=tw+L+D+12,h=px+6,ink=c.o==6||c.o==2?'#1d160a':'#fff';
+ x.font=`800 ${px}px "Alegreya Sans",sans-serif`;x.textAlign='left';const tw=x.measureText(t).width,L=c.cap?px*.95:0,Fw=c.o<NO?px*1.2+4:0,D=rr?px*.8:0,w=tw+L+D+Fw+12,h=px+6,ink=dark(c.o)?'#1d160a':'#fff';
  x.fillStyle=c.o==0?'#ffe9a0':ally(0,c.o)?'#a5e8a0':'#120c06d0';x.beginPath();x.roundRect(X-w/2-1.5,y-h/2-1.5,w+3,h+3,6);x.fill();x.fillStyle=c.o==NO?'#3b3527e0':COL[c.o];x.beginPath();x.roundRect(X-w/2,y-h/2,w,h,5);x.fill();
- let a=X-w/2+6;if(c.cap){x.fillStyle=ink;x.beginPath();for(let i=0;i<10;i++){const r=i%2?px*.19:px*.45,b=i*Math.PI/5-Math.PI/2;x.lineTo(a+px*.36+r*Math.cos(b),y+r*Math.sin(b))}x.fill();a+=L}
+ let a=X-w/2+6;if(Fw){x.drawImage(flagPic(c.o),a-1,y-px*.4,px*1.2,px*.8);a+=Fw}if(c.cap){x.fillStyle=ink;x.beginPath();for(let i=0;i<10;i++){const r=i%2?px*.19:px*.45,b=i*Math.PI/5-Math.PI/2;x.lineTo(a+px*.36+r*Math.cos(b),y+r*Math.sin(b))}x.fill();a+=L}
  x.fillStyle=c.o==NO?'#f3e6c4':ink;x.fillText(t,a,y+px*.33);a+=tw+px*.3;if(rr){x.fillStyle=RARE[rr][2];x.strokeStyle='#120c06';x.lineWidth=1.5;x.beginPath();x.moveTo(a+px*.3,y-px*.36);x.lineTo(a+px*.62,y);x.lineTo(a+px*.3,y+px*.36);x.lineTo(a-.02*px,y);x.closePath();x.fill();x.stroke()}
  if(c.hp<.995||S.time-c.hit<4)bar(X,y+h/2+3,Math.max(44,w),5,c.hp,c.hp>.35?LIGHT[c.o]:'#ff5a3c');if(c.o==0&&c.q.length)bar(X,y+h/2+(c.hp<.995?11:3),Math.max(40,w*.8),3,c.qt,'#7fe0d6')}
 
@@ -748,7 +768,7 @@ const alone=navigator.standalone===true||matchMedia('(display-mode: standalone)'
 function full(){let h=innerHeight;if(alone&&navigator.standalone){const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),t=innerWidth>innerHeight?b:a;if(t-h>0&&t-h<80)h=t}document.documentElement.style.setProperty('--vh',h+'px')}
 full();addEventListener('resize',full);addEventListener('orientationchange',()=>setTimeout(full,300));
 const touchQ=matchMedia('(any-pointer:coarse)'),wideQ=matchMedia('(min-width:900px) and (min-aspect-ratio:1/1) and (min-height:560px)'),side=()=>wideQ.matches&&!touchQ.matches;let barH=130;
-function size(){const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;vw=r.width;vh=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=vw*dpr;cv.height=vh*dpr;flip=vw>vh*1.05;const w=flip?H:W,h=flip?W:H;sc=Math.min(vw/(w+16),vh/(h+16));ox=(vw-w*sc)/2;oy=(vh-h*sc)/2;if(G)G.resize(vw,vh,$('hud').offsetHeight+26,side()?0:barH);else dirty=true;draw()}
+function size(){const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;vw=r.width;vh=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=vw*dpr;cv.height=vh*dpr;flip=wide();const w=flip?H:W,h=flip?W:H;sc=Math.min(vw/(w+16),vh/(h+16));ox=(vw-w*sc)/2;oy=(vh-h*sc)/2;if(G)G.resize(vw,vh,$('hud').offsetHeight+26,side()?0:barH);else dirty=true;draw()}
 const ro=new ResizeObserver(size);
 try{if(window.THREE&&window.Grafik&&!/[?&]2b\b/.test(location.search))G=window.Grafik($('gl'))}catch(e){G=null;console.warn('3B görüntü açılamadı',e)}
 if(!G)$('gl').hidden=true;
@@ -765,8 +785,9 @@ let feedK='';function feed(){const n=performance.now();news_=news_.filter(q=>q.l
 $('feed').onclick=e=>{const b=e.target.closest('button'),q=b&&news_.find(n=>n.id==b.dataset.i);if(q&&q.x!=null&&G)G.fly(q.x,q.y,Math.max(2.6,G.zoom))};
 /* ülke şeridi: kim ne yapıyor */
 function doing(o){const m=S.ai[o],p=S.p[o];if(!S.c.some(c=>c.o==o))return['Şehirsiz, son birlikleri savaşıyor'];const g=m.goal!=null&&S.c[m.goal];if(g)return[(g.o==0?'Sana geliyor: ':'Hedefi ')+g.name,g.o==0];if(m.def!=null&&S.c[m.def])return['Savunuyor: '+S.c[m.def].name];if(p.at)return['Çağ atlıyor'];return['Asker topluyor']}
+const flagC=[],flagPic=o=>{if(!flagC[o]){const c=document.createElement('canvas');c.width=60;c.height=40;BAYRAK(c.getContext('2d'),o,0,0,60,40);flagC[o]=c}return flagC[o]},flagI=o=>{const c=flagPic(o);return`<img class="by" alt="" src="${c.src_||(c.src_=c.toDataURL())}">`};
 let natK='',panH=0;function nations(){const R=rivals(),N=enemies().reduce((n,o)=>n+count(o),0),L=R.map(o=>{const d=doing(o),c=S.c.filter(c=>c.o==o).length;return[o,c||'son '+count(o),d[0],!!d[1],ally(0,o)?'a':calm(o)?'p':'w']}),k=N+JSON.stringify(L);if(k==natK)return;natK=k;const y=$('nat').scrollLeft;
- $('nat').innerHTML=`<button class="me" data-o="0" style="--c:${COL[0]}">Kalan düşman <em>${N}</em></button>`+L.map(([o,c,t,h,st])=>`<button data-o="${o}" class="${st}${h&&st=='w'?' hot':''}" style="--c:${COL[o]}">${h&&st=='w'?t:RN[o]} <em>${st=='a'?'♥ ':st=='p'?'○ ':''}${h&&st=='w'?'':c}</em></button>`).join('');$('nat').scrollLeft=y}
+ $('nat').innerHTML=`<button class="me" data-o="0" style="--c:${COL[0]}">${flagI(0)}Kalan düşman <em>${N}</em></button>`+L.map(([o,c,t,h,st])=>`<button data-o="${o}" class="${st}${h&&st=='w'?' hot':''}" style="--c:${COL[o]}">${flagI(o)}${h&&st=='w'?t:RN[o]} <em>${st=='a'?'♥ ':st=='p'?'○ ':''}${h&&st=='w'?'':c}</em></button>`).join('');$('nat').scrollLeft=y}
 /* sana en yakın düşman unsuru, sona kalanları bulmak için */
 function nearestFoe(L=enemies()){const h=S.c.find(c=>c.home==0)||S.c.find(c=>c.o==0)||S.u.find(u=>u.o==0)||S.c[0];return L.flatMap(o=>{const q=left(o);return[...q.c,...q.d,...q.u,...q.a]}).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0]}
 const sumUp=L=>{const n=[0,0,0,0];for(const o of L){const q=left(o);n[0]+=q.c.length;n[1]+=q.u.length;n[2]+=q.d.length;n[3]+=q.a.length}return n.map((v,i)=>v&&v+' '+['şehir','asker','savunma binası','uçak'][i]).filter(Boolean).join(', ')};
@@ -859,7 +880,7 @@ function diplo(){inMenu=false;running=false;drag=null;mode=null;ties();chars();c
   :(foes(0,o)?b('peace','Barış iste',wt||FEE()+' altın',w>0||S.p[0].g<FEE()):b('war','Savaş aç','barışı bozar'))+(S.p.length>2?b('ally','İttifak kur',wt||(canAlly(o)?willAlly(o)?luring(o)?'taraf değiştirir':'kabul eder':S.op[o][0]<need(o)?'güven az':'müttefikine bağlı':'ittifak dolu'),w>0||!canAlly(o)||!willAlly(o)):'')+b('gift','Hediye ver',GIFT+' altın',S.p[0].g<GIFT)+b('trib','Haraç iste',wt||(power(0)<power(o)*1.7?'güçlü olmalısın':'senden korkuyor'),w>0||power(0)<power(o)*1.7)+b('spy','Casus gönder',sw||(pals(o).length?'ittifakını boz, altın çal':'altın çal, sabotaj yap'))};
  $('card').innerHTML=`<h2>Diplomasi</h2><p class="dn">${dipT||(mb.length>1?'İttifakın: '+mb.map(i=>RN[i]).join(', ')+'. ':'')+(S.p.length>2?'En çok '+maxBloc()+' ülke ittifak kurabilir. İttifaklar zamanla gevşer: gergin olanın arasını hediye ya da casusla aç, kendi müttefikini hoş tut.':'Tek rakiple yalnız barış yapılabilir.')}</p>`
  +(S.off?`<div class="of"><b>${offText(S.off)}</b><span><button id="dy">Kabul et</button><button id="dn">Reddet</button></span></div>`:'')
- +`<div id="dip">${R.map(o=>{const[t,c]=st(o),q=others(o);return`<div class="${o==dipO?'on':''}"><button class="r" data-o="${o}" aria-expanded="${o==dipO}"><i style="background:${COL[o]}"></i><span><b>${RN[o]}</b><small>${S.c.filter(c=>c.o==o).length} şehir, ${army(o)} birlik, ${AGES[age(o)]}</small><small>${CH[S.ch[o]]}: ${CHT[S.ch[o]]}</small>${q.length?`<small>Müttefiki: ${q.map(i=>RN[i]+(bond(o,i)<15?' (gergin)':bond(o,i)>34?' (sağlam)':'')).join(', ')}</small>`:''}</span><em class="${c}">${t}<small>${mood(S.op[o][0])}</small></em></button>${o==dipO?`<div class="ac" data-o="${o}">${acts(o)}</div>`:''}</div>`}).join('')}</div><button class="go" id="cont">Oyuna dön</button>`;
+ +`<div id="dip">${R.map(o=>{const[t,c]=st(o),q=others(o);return`<div class="${o==dipO?'on':''}"><button class="r" data-o="${o}" aria-expanded="${o==dipO}"><i style="background:${COL[o]}"></i>${flagI(o)}<span><b>${RN[o]}</b><small>${S.c.filter(c=>c.o==o).length} şehir, ${army(o)} birlik, ${AGES[age(o)]}</small><small>${CH[S.ch[o]]}: ${CHT[S.ch[o]]}</small>${q.length?`<small>Müttefiki: ${q.map(i=>RN[i]+(bond(o,i)<15?' (gergin)':bond(o,i)>34?' (sağlam)':'')).join(', ')}</small>`:''}</span><em class="${c}">${t}<small>${mood(S.op[o][0])}</small></em></button>${o==dipO?`<div class="ac" data-o="${o}">${acts(o)}</div>`:''}</div>`}).join('')}</div><button class="go" id="cont">Oyuna dön</button>`;
  dipT='';$('cont').onclick=play;if(S.off){$('dy').onclick=()=>{dipT=answer(true)||'';S.over||diplo()};$('dn').onclick=()=>{dipT=answer(false)||'';diplo()}}
  $('dip').onclick=e=>{const k=e.target.closest('[data-k]'),q=e.target.closest('.r');if(k){const o=+k.parentNode.dataset.o,a=k.dataset.k;if(a=='call'){play();mode='call';hover=null;selA.clear();selD=null;panel();return say('Müttefiklerin nereye saldırsın? Düşman şehrine dokun')}if(a=='spy'||a=='nospy')dipS=a=='spy';else if(a[1]=='_')dipT=sendSpy(a.slice(2),o);else dipT=ask(o,a)||'';panel();if(!S.over)diplo()}else if(q){dipO=+q.dataset.o;dipS=false;const y=v.scrollTop;diplo();v.scrollTop=y}}}
 $('all').onclick=()=>{const us=S.u.filter(u=>u.o==0);if(selA.size==us.length)selA.clear();else if(us.length)return pickArmy(us);panel()};
@@ -890,8 +911,8 @@ addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();if
 function menu(){
  const v=$('veil'),o=S&&S.over,live=S&&!o&&S.time>0;v.hidden=false;
  $('card').innerHTML=(o?`<h2>${o.o?'Yenildin':'Zafer senin'}</h2><p>${o.why} Maç ${(S.time/60|0)} dk ${(S.time%60|0)} sn sürdü.</p>`:`<h1>${live?'Duraklatıldı':'Çağ ve Sınır'}</h1><p>Ordunun bayrağına dokun, sonra hedefe dokun. Haritada tek bir düşman unsuru kalmayınca kazanırsın.</p><details><summary>Nasıl oynanır?</summary><ul><li><b>Ordu:</b> Her ordunun üstünde bayrağı var. Rengi ülkeyi, sayısı askeri, simgesi türünü gösterir. Oklar kimin nereye yürüdüğünü çizer, sana gelenler kalındır.</li><li><b>Yürütmek:</b> Kendi bayrağına dokun, sonra gidilecek yere dokun. Sürüklemek de olur.</li><li><b>Sıradaki iş:</b> Panelin üstündeki sarı düğme en gerekli işi tek dokunuşla yapar.</li><li><b>Üstünlük:</b> Yaya atlıyı, atlı okçuyu, okçu yayayı yener.</li><li><b>Kuşatma:</b> Mancınık ve toplar duvarı yıkar, şehre yaya, okçu ya da atlı girer.</li><li><b>İkmal:</b> Düşman toprağında ordun erir. İkmal arabası yanındakileri korur.</li><li><b>Ekonomi:</b> Halk tarlayı ve pazarı kendisi kurar. Bina sekmesinden kapatabilirsin.</li><li><b>Özel kaynak:</b> Adının yanında renkli nokta olan şehirler ipek, tuz, demir ya da yılkı verir.</li><li><b>Arazi:</b> Dağ yavaşlatır ama korur, göl geçilmez, nehri köprüden geç.</li><li><b>Zafer:</b> Süre sınırı yok. Başkenti düşen ülke başka şehre taşınır; bütün şehirleri, askerleri, savunma binaları ve uçakları yok olunca elenir. Soldaki “Kalan düşman” sayısına dokununca en yakın düşmana gidersin.</li><li><b>İleri çağlar:</b> Sanayi’de hava alanı, Modern’de roket üssü (en çok üç), atom ve hidrojen bombası açılır.</li><li><b>Hidrojen bombası:</b> Atomdan geniş alanı vurur. Bölge 30 saniye radyasyonlu kalır, giren herkesin canı azalır, senin askerinin de.</li><li><b>Diplomasi:</b> Barış yap, hediye gönder, ittifak kur. Müttefikler düşman sayılmaz.</li><li><b>Değişen ittifaklar:</b> Her ülkenin bir huyu var. Uzun süren ve çok güçlenen ittifaklarda kavga çıkar, üyeler ayrılıp birbirine düşer. Karşı ittifaktan birine hediye verirsen müttefikleri ondan kuşkulanır, sana yeterince güvenirse tarafına geçer. Kendi müttefikin de soğuyabilir.</li><li><b>Casus:</b> Diplomasi’de bir ülkeye dokun, casus gönder. İttifakını bozar, altın çalar ya da sabotaj yapar. Yakalanırsa o ülke sana kızar.</li></ul></details>`)
- +(live?'<button class="go" id="cont">Devam et</button>':'')+`<div class="pick" id="maps">${ORDER.map(i=>`<button data-l="${i}" aria-pressed="${i==mapNo}"><canvas width="92" height="140"></canvas>${MAPS[i].name}</button>`).join('')}</div><p id="note">${MAPS[mapNo].note}</p><p class="lb">Rakip sayısı</p><div class="pick" id="riv">${[1,2,3,4,5,6,7].map(n=>`<button data-l="${n}" aria-pressed="${n==rivalN}" aria-label="${n} rakip">${n}</button>`).join('')}</div><div class="pick" id="lev">${['Kolay','Normal','Zor'].map((n,i)=>`<button data-l="${i}" aria-pressed="${i==level}">${n}</button>`).join('')}</div><button class="${live?'':'go'}" id="new">${live?'Baştan başla':o?'Yeniden oyna':'Oyuna başla'}</button><div class="lnk"><button id="mute">${mute?'Sesi aç':'Sesi kapat'}</button><button id="upd"${reg?'':' hidden'}>Güncellemeyi denetle</button></div><p id="off">Sürüm ${VER}${offline?' · '+offline:''}</p><p style="font-size:12px;opacity:.75;margin:0;text-align:center">Sesler: 0 A.D. (Wildfire Games), MegaGlest, UFO: Alien Invasion · <a href="SES-LISANS.txt" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 3.0</a></p>`;
- const pics_=()=>{for(const b of $('maps').children)mapPic(b.firstChild,MAPS[+b.dataset.l],rivalN,92)};pics_();
+ +(live?'<button class="go" id="cont">Devam et</button>':'')+`<div class="pick" id="maps">${ORDER.map(i=>`<button data-l="${i}" aria-pressed="${i==mapNo}"><canvas width="${MAPS[i].kara?180:92}" height="${MAPS[i].kara?277:140}"></canvas>${MAPS[i].name}</button>`).join('')}</div><p id="note">${MAPS[mapNo].note}</p><p class="lb">Rakip sayısı</p><div class="pick" id="riv">${[1,2,3,4,5,6,7].map(n=>`<button data-l="${n}" aria-pressed="${n==rivalN}" aria-label="${n} rakip">${n}</button>`).join('')}</div><p id="ulk"></p><div class="pick" id="lev">${['Kolay','Normal','Zor'].map((n,i)=>`<button data-l="${i}" aria-pressed="${i==level}">${n}</button>`).join('')}</div><button class="${live?'':'go'}" id="new">${live?'Baştan başla':o?'Yeniden oyna':'Oyuna başla'}</button><div class="lnk"><button id="mute">${mute?'Sesi aç':'Sesi kapat'}</button><button id="upd"${reg?'':' hidden'}>Güncellemeyi denetle</button></div><p id="off">Sürüm ${VER}${offline?' · '+offline:''}</p><p style="font-size:12px;opacity:.75;margin:0;text-align:center">Sesler: 0 A.D. (Wildfire Games), MegaGlest, UFO: Alien Invasion · <a href="SES-LISANS.txt" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 3.0</a></p>`;
+ const pics_=()=>{for(const b of $('maps').children)mapPic(b.firstChild,MAPS[+b.dataset.l],rivalN,b.firstChild.width);$('ulk').innerHTML=RN.slice(0,rivalN+1).map((n,o)=>`<span><i style="background:${COL[o]}"></i>${flagI(o)}${n}${o?'':' (sen)'}</span>`).join('')};pics_();
  $('lev').onclick=e=>{const b=e.target.closest('button');if(b){level=+b.dataset.l;for(const q of $('lev').children)q.setAttribute('aria-pressed',q==b)}};
  $('maps').onclick=e=>{const b=e.target.closest('button');if(b){mapNo=+b.dataset.l;$('note').textContent=MAPS[mapNo].note;for(const q of $('maps').children)q.setAttribute('aria-pressed',q==b)}};
  $('riv').onclick=e=>{const b=e.target.closest('button');if(b){rivalN=+b.dataset.l;pics_();for(const q of $('riv').children)q.setAttribute('aria-pressed',q==b)}};
