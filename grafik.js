@@ -305,7 +305,7 @@ function town(c,g){const p=Pen(),K=c.cap?1.24:1,o=c.o,tc=TC[o];seed=31+c.id*977+
    else{p.box(0,-.6,0,l,h+.6,w,wc,3);const k=Math.floor(l/1.9);for(let j=0;j<k;j++)p.box((j-(k-1)/2)*1.9,h,w/2-.25,1,.9,.5,wc,3).box((j-(k-1)/2)*1.9,h,-w/2+.25,1,.9,.5,wc,3)}}}
  const m=new T.Mesh(p.geo(),bMat);m.castShadow=m.receiveShadow=true;m.position.set(c.x,3.3,c.y);m.userData={smoke};return m}
 const towns=new Map;
-function cities(){for(const[i,t]of towns)if(!ctx.S.c[i]){/* önceki haritadan kalan şehir */scene.remove(t.m);t.m.geometry.dispose();towns.delete(i)}for(const c of ctx.S.c){const g=ctx.age(c.o),k=[ctx.no,c.o,g,c.farm,c.market,c.wall,c.cap,ctx.dead(c)].join();const t=towns.get(c.id);if(t&&t.k==k)continue;if(t){scene.remove(t.m);t.m.geometry.dispose()}const m=town(c,g);scene.add(m);towns.set(c.id,{k,m})}flags()}
+function cities(){for(const[i,t]of towns)if(!ctx.S.c[i]){/* önceki haritadan kalan şehir */scene.remove(t.m);t.m.geometry.dispose();towns.delete(i)}for(const c of ctx.S.c){const g=ctx.age(c.o),k=[c.x|0,c.y|0,c.o,g,c.farm,c.market,c.wall,c.cap,ctx.dead(c)].join();const t=towns.get(c.id);if(t&&t.k==k)continue;if(t){scene.remove(t.m);t.m.geometry.dispose()}const m=town(c,g);scene.add(m);towns.set(c.id,{k,m})}flags()}
 
 /* ---------- askerler ---------- */
 const skin=C('#b98a66'),leather=C('#46301e'),steel=C('#8f9498'),bronze=C('#9a7434'),wood=C('#5d4027'),black=C('#1b1a19'),khaki=C('#6b6345'),olive=C('#4b5338'),hide=C('#563822'),white=C('#cfc8b6'),mail=C('#75797c'),hairC=C('#2c2019');

@@ -614,7 +614,7 @@ function setMap(n){M=MAPS[n]||MAPS[0];coast=M.kara?coastK:coast0;SITES=M.sites;R
  for(const q of M.br)for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const a=i*8+4-q.x,b=j*8+4-q.y,u=a*Math.sin(q.r)+b*Math.cos(q.r),v=a*Math.cos(q.r)-b*Math.sin(q.r);if(Math.abs(u)<q.len/2+6&&Math.abs(v)<12)land[j*LW+i]=0}
  for(const[a,b]of SITES)for(let j=-5;j<6;j++)for(let i=-5;i<6;i++){const k=cell(a+i*8,b+j*8);if(i*i+j*j<26&&land[k]==4)land[k]=0}
  fields.clear();if(M.kara){/* yürüyerek varılamayan adalar yalnız görüntüdür */const f=field(SITES[0][0],SITES[0][1]);for(let i=0;i<f.length;i++)if(f[i]>=1e9)land[i]=4;fields.clear()}mapBg=null;dirty=true;
- if(G)G.setMap({no:n,M,SITES,ROADS,scenery,coast,riverY,age,rad,dead,wet,roadAt});if(G&&flip!=wide())size()}
+ if(G)G.setMap({no:n,M,SITES,ROADS,scenery,coast,riverY,age,rad,dead,wet,roadAt});if(flip!=wide()){/* hemen çizme: S hâlâ eski maç */flip=wide();requestAnimationFrame(size)}}
 /* yan duran ekranda hayali haritalar yan yatar, gerçek haritalarda kuzey hep yukarıdadır */
 const wide=()=>vw>vh*1.05&&!M.kara;
 let mapBg=null;/* küçük haritanın değişmeyen kısmı */
