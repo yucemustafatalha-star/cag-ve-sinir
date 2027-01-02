@@ -15,6 +15,7 @@ Rise of Nations'tan (2003) ilham alan, telefonda oynanan özgün bir gerçek zam
 | `haritalar.js` | Gerçek haritaların kıyıları ve şehirleri, ülke adları, bayraklar |
 | `ses.js` | Bütün sesler: silahlar, patlamalar, roketler, savaş uğultusu |
 | `sesler-16.bin` | Ses kayıtları paketi |
+| `BAYRAK-LISANS.txt` | Bayrakların lisansı |
 | `SES-LISANS.txt` | Seslerin kaynağı ve lisansı |
 | `three.min.js` | 3B çizim kütüphanesi (three.js, MIT lisansı). Değiştirilmez |
 | `sw.js` | Oyunu telefona kaydeder, internetsiz çalıştırır |
@@ -60,8 +61,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Saldırı sırası:** Bir ülkeye aynı anda en çok 1/2/3 (Kolay/Normal/Zor) bilgisayar ordusu yürür, toplamları da savunanın ordusunun 1/2,2/2,7 katını geçmemeye çalışır. Bilgisayarlar aralarında ancak ikisinin de başka bilgisayar düşmanı kalıyorsa barışır, böylece herkes aynı anda sana dönmez.
 - **Güven:** -100 ile 100 arası. Hediye, ortak düşman ve ittifak artırır. Şehir almak, barışı bozmak, haraç istemek ve atom bombası düşürür. Çok güçlenen ülkeye herkes soğur.
 - **Başlangıç koruması:** Rakipler ilk 330/240/140 saniye (Kolay/Normal/Zor) senin başkentine yürümez.
-- **Ülkeler (sürüm 19):** Sıra renk sırasıdır: kırmızı Türkiye (sen), mavi Fransa, beyaz İngiltere, mor Rusya, sarı Almanya, yeşil İtalya, pembe İspanya, turkuaz Yunanistan. Rakip sayısı artınca bu sırayla katılırlar. Bayraklar ülke şeridinde, şehir levhalarında, diplomaside ve şehirlerin direğinde görünür.
-- **Gerçek haritalar (sürüm 19):** Avrupa 40, Ege ve Boğazlar 27, Karadeniz 35 şehir. Avrupa'da herkes kendi başkentinden başlar. Kuzey hep yukarıdadır, yan ekranda da dönmez. Denizler gemiyle geçilir, yol gitmeyen adalar yalnız görüntüdür. Hayali haritalarda başkentler ve yakın şehirler o ülkenin gerçek şehir adlarını alır.
+- **Ülkeler (sürüm 21):** Oyunu kurarken oyuncu kendi ülkesini ve her rakibin ülkesini 64 ülke arasından seçer (`picks`, tarayıcıda `cag-ulkeler`). Seçilmiş bir ülke seçilirse ikisi yer değiştirir. Renk ülkeye göre gelir (Türkiye kırmızı, Fransa mavi), iki ülke aynı rengi isterse ikincisi boştaki rengi alır. Maçta `S.ul` ülke, `S.rk` renk numarasıdır, 0 numara hep oyuncudur.
+- **Gerçek haritalar (sürüm 19):** Avrupa 40, Ege ve Boğazlar 27, Karadeniz 35 şehir. Başkenti ya da yakın bir şehri haritada olan ülke oradan, öbürleri boş ve uzak bir şehirden başlar (`starts`, `yer`, `yakin`). Kuzey hep yukarıdadır, yan ekranda da dönmez. Denizler gemiyle geçilir, yol gitmeyen adalar yalnız görüntüdür. Hayali haritalarda başkentler ve yakın şehirler o ülkenin gerçek şehir adlarını alır.
 - **Deniz geçişi (sürüm 20):** Denizde köprü yoktur. İskeleler ve kesik çizgi deniz yolunu gösterir. Birlikler, tanklar, arabalar ve kervanlar suya girince çağlarının gemisine biner (kadırga, yelkenli, kalyon, buharlı, çıkarma gemisi), karşı kıyıda iner. Yalnız görüntüdür: hız, can ve savaş kuralları köprüdekiyle aynıdır, gemi istenen yerden denize açılamaz.
 - **Haritalar:** Üç gerçek, sekiz hayali harita. Zorluk: Kolay, Normal, Zor.
 
@@ -71,7 +72,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `cost`, `bcost`, `AGECOST`: fiyatlar
 - `PERK`: çağ seçimleri
 - `MAPS`, `setMap`: haritalar ve arazi
-- `haritalar.js`: `HARITA` (gerçek haritalar), `ULKE`, `SEHIR`, `TARAFSIZ` (adlar), `BAYRAK` (bayrak çizimi). Kıyılar Natural Earth verisindendir (kamu malı). Yeni ülke eklenirse `COL`, `LIGHT`, `DARK`, `INK` ve `grafik.js` içindeki `uTeam`, `uDye`, `RC`, `TC` aynı sırada olmalı
+- `haritalar.js`: `HARITA` (gerçek haritalar, Natural Earth, kamu malı), `ULKE` (ad, sevdiği renkler, şehirler; sırası değişmez, sona eklenir), `TARAFSIZ`, `BAYRAKLAR` (8 sütunlu tek resim, flag-icons, MIT, `BAYRAK-LISANS.txt`)
+- `ulkeler`, `tints`, `starts`, `pickUlke`: maçın ad ve renkleri, renk dağıtma, başlangıç şehirleri, seçim ekranı. `COL` ve benzeri diziler maça göre yeniden dizilir, 3B tarafı `G.renk`
 - `shoreMap`, `shoreAt`: gerçek haritada kıyıya uzaklık. `m.su`: haritada geçilmez su var. `towns_`: hayali haritada şehir adları. `wide`: harita yan yatsın mı
 - `DEF`, `place`, `noPlace`: savunma binaları
 - `ROK`, `launch`, `blast`: roketler ve atom bombası

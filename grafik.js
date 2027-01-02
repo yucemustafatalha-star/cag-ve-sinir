@@ -267,8 +267,8 @@ function bridge(){if(bridges){scene.remove(bridges);bridges.geometry.dispose();b
 
 /* ---------- şehirler ---------- */
 /* şehirlerin gerçek bayrakları: tek dokuda sekiz bayrak, hepsi tek çizimde */
-const flagM=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=96;const g=c.getContext('2d');for(let o=0;o<8;o++)BAYRAK(g,o,o*128,0,128,96);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
- const G=new T.PlaneGeometry(9.6,6.4,8,1).translate(5,0,0),mt=new T.MeshStandardMaterial({map:t,roughness:.9,side:T.DoubleSide});mt.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aF;uniform float uT;').replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=vec2((aF+.01+uv.x*.98)/8.,uv.y);').replace('#include <begin_vertex>','#include <begin_vertex>\n{float k=position.x;transformed.z+=sin(k*1.1-uT*5.+aF)*k*.11;transformed.y+=cos(k*.9-uT*4.)*k*.025;}')};
+let flagDraw=null;const flagM=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=96;const g=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;flagDraw=ul=>{g.fillStyle='#ccc';g.fillRect(0,0,1024,96);ul.forEach((u,o)=>BAYRAK(g,u,o*128,0,128,96));t.needsUpdate=true};
+ const G=new T.PlaneGeometry(8.8,6.6,8,1).translate(4.6,0,0),mt=new T.MeshStandardMaterial({map:t,roughness:.9,side:T.DoubleSide});mt.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aF;uniform float uT;').replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=vec2((aF+.01+uv.x*.98)/8.,uv.y);').replace('#include <begin_vertex>','#include <begin_vertex>\n{float k=position.x;transformed.z+=sin(k*1.1-uT*5.+aF)*k*.11;transformed.y+=cos(k*.9-uT*4.)*k*.025;}')};
  const a=new T.InstancedBufferAttribute(new Float32Array(64),1);G.setAttribute('aF',a);const m=new T.InstancedMesh(G,mt,64);m.count=0;m.frustumCulled=false;m.castShadow=true;scene.add(m);return m})(),poleH=[20,25,27,27,30];
 function flags(){const m=new T.Matrix4();let n=0;for(const c of ctx.S.c){if(c.o>=NO||ctx.dead(c)||n>63)continue;const K=c.cap?1.24:1;m.makeScale(K,K,K).setPosition(c.x+17*K,3.3+(poleH[ctx.age(c.o)]-3.6)*K,c.y+6*K);flagM.setMatrixAt(n,m);flagM.geometry.attributes.aF.array[n++]=c.o}flagM.count=n;flagM.instanceMatrix.needsUpdate=flagM.geometry.attributes.aF.needsUpdate=true}
 const TC=[C('#c22a1a'),C('#2a50c4'),C('#d4d5ca'),C('#8438a8'),C('#d6981e'),C('#4f9a2c'),C('#c84f86'),C('#128594')];TC[NO]=C('#8a8272');
@@ -872,8 +872,12 @@ function icons(cs,g){for(const v of uFl.value)v.w=0;const s=new T.Scene(),c=new 
 
 let lost=false;canvas.addEventListener('webglcontextlost',()=>lost=true);canvas.addEventListener('webglcontextrestored',()=>lost=false);
 try{q=Math.min(3,+localStorage.getItem(Vk)||0);setQ()}catch{}
+/* maçtaki ülkelerin renkleri (rk: renk numaraları) ve bayrakları (ul). Renkle üretilmiş modeller yeniden yapılır */
+const PAL=[TC.slice(0,8),RC.slice(),uTeam.value.slice(),uDye.value.slice()];let rkK='';
+function renk(rk,ul){flagDraw(ul);const k=rk.join();if(k==rkK)return;rkK=k;[TC,RC,uTeam.value,uDye.value].forEach((a,i)=>{for(let o=0;o<8;o++)a[o]=PAL[i][rk[o]]});
+ clearDefs();for(const[,t]of towns){scene.remove(t.m);t.m.geometry.dispose()}towns.clear();for(const[,e]of plM)scene.remove(e.m);plM.clear();for(const q of[defG,plG])for(const i in q)delete q[i]}
 return{
- get kalite(){return q},setMap(o){const k0=ctx?.M?.kara;ctx={...ctx,...o};if(!!k0!=!!ctx.M.kara&&vw>1){turn();fit()}land();plant();bridge();ps.length=0;shots=[];corpses=[];stuck=[];decal=[];bits=[];tongues=[];chunks=[];fires=[];flashes=[];nukes=[];st.clear();clearDefs()},
+ renk,get kalite(){return q},setMap(o){const k0=ctx?.M?.kara;ctx={...ctx,...o};if(!!k0!=!!ctx.M.kara&&vw>1){turn();fit()}land();plant();bridge();ps.length=0;shots=[];corpses=[];stuck=[];decal=[];bits=[];tongues=[];chunks=[];fires=[];flashes=[];nukes=[];st.clear();clearDefs()},
  refresh(S){ctx.S=S;cities();territory();warm=[];const L=S.p.filter(p=>!p.out).map(p=>p.age),W0=new Set([...L,...L.map(a=>Math.min(4,a+1))]);for(const g of W0)for(let t=0;t<5;t++)for(const l of[2,1,0])if(!kinds[t+'_'+g+l])warm.push([t,g,l]);if(ctx.M.br.some(q=>q.sea)||ctx.M.river)for(const g of W0)if(!kinds['b_'+g+0])warm.push(['b',g,0])},
  resize(w,h,top=0,bot=0){inset=top;insB=bot;vw=w;vh=h;turn();R.setPixelRatio(ratio());R.setSize(w,h,false);fit()},
  render(...a){if(!lost)render(...a)},pick,project,scaleAt,icons,
