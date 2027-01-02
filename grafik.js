@@ -4,8 +4,10 @@
    Bölümler: gürültü, geometri kalemi, arazi, deniz, ağaçlar, şehirler, askerler, parçacıklar, kamera. */
 window.Grafik=function(canvas,K){
 'use strict';
-const T=THREE,W=1680,H=2584,NO=9,CX=W/2,CY=H/2,MK=1.5,/* MK: harita kaç kat büyüdü, index.html ile aynı */TAU=Math.PI*2,mix=(a,b,k)=>a+(b-a)*k,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
-const R=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+const T=THREE,W=2016,H=3096,NO=9,CX=W/2,CY=H/2,MK=1.8,/* MK: harita kaç kat büyüdü, index.html ile aynı */TAU=Math.PI*2,mix=(a,b,k)=>a+(b-a)*k,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
+/* kenar yumuşatmayı son işlem katmanı (post) zaten yapıyor. Ekranın kendi yumuşatması yalnız post'un kapalı olduğu düşük kalitede açılır, yoksa aynı iş iki kez yapılır ve cihaz ısınır */
+const Vk='cag-kalite-12',q0=(()=>{try{return Math.min(3,+localStorage.getItem(Vk)||0)}catch{return 0}})(),aa=q0>1;
+const R=new T.WebGLRenderer({canvas,antialias:aa,alpha:true,powerPreference:'high-performance'});
 R.info.autoReset=false;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(24,1,50,6000);
 const uNt={value:0},uDay={value:new T.Color(1,1,1)},uZ={value:1},uT={value:0},uCam={value:new T.Vector3()},uSun={value:new T.Vector3()};
@@ -71,13 +73,13 @@ function Pen(){
  };return o}
 
 /* ---------- arazi ---------- */
-const E0=-80,GS=3.8333,GW=481,GH=721,CXN=6,CYN=9;/* -80..1760 x -80..2680, 54 parça. Parça kenarı 80 kare: uzaktan iki karede bir çizilir */
+const E0=-80,GS=4.5334,GW=481,GH=721,CXN=6,CYN=9;/* -80..2096 x -80..3184, 54 parça. Harita büyürken nokta sayısı aynı kalır, aralık (GS) açılır: telefon fazladan yorulmasın. Parça kenarı 80 kare: uzaktan iki karede bir çizilir */
 const HG=new Float32Array(GW*GH);let ctx=null,terrain=null;
 const hAt=(a,b)=>{let u=cl((a-E0)/GS,0,GW-1.001),v=cl((b-E0)/GS,0,GH-1.001);const i=u|0,j=v|0,n=j*GW+i;u-=i;v-=j;return mix(mix(HG[n],HG[n+1],u),mix(HG[n+GW],HG[n+GW+1],u),v)};
 let decks=[];/* köprüler: üstünden geçen birlik tabliyede yürür. Denizde köprü yoktur, birlik gemiyle geçer */
 const gY=(a,b)=>{let y=Math.max(-1.2,hAt(a,b));for(const d of decks){const p=a-d.x,q=b-d.y,u=p*d.s+q*d.c,v=p*d.c-q*d.s;if(u>-d.l&&u<d.l&&v>-d.w&&v<d.w)y=Math.max(y,3.2+d.h*Math.sin((u/d.l+1)*Math.PI/2))}return y};
 const hTex=new T.DataTexture(new Uint8Array(GW*GH*4),GW,GH,T.RGBAFormat);hTex.magFilter=hTex.minFilter=T.LinearFilter;
-const spl=document.createElement('canvas');const SP=1.25;spl.width=W*SP;spl.height=H*SP;const splTex=new T.CanvasTexture(spl);splTex.flipY=false;splTex.anisotropy=8;
+const spl=document.createElement('canvas');const SP=25/24;spl.width=Math.round(W*SP);spl.height=Math.round(H*SP);const splTex=new T.CanvasTexture(spl);splTex.flipY=false;splTex.anisotropy=8;
 const TW=W/4,TH=H/4,ashD=new Uint8Array(TW*TH*4),ashTex=new T.DataTexture(ashD,TW,TH,T.RGBAFormat);ashTex.magFilter=ashTex.minFilter=T.LinearFilter;
 const terTx=[0,1].map(()=>{const t=new T.DataTexture(new Uint8Array(TW*TH*4),TW,TH,T.RGBAFormat);t.magFilter=t.minFilter=T.LinearFilter;return t});
 const uTeam={value:['#d8321f','#2448d8','#e6e8de','#9a3fd0','#f0a818','#62d02e','#e8559a','#12a8bc'].map(c=>new T.Color(c))},uDye={value:['#c22a1c','#2650c4','#dcddd4','#8638b0','#dc9a1c','#4a9c28','#d24f8b','#10919f'].map(c=>new T.Color(c))};
@@ -242,11 +244,11 @@ function plant(){const{scenery,SITES}=ctx,L=[[],[],[],[],[]],c=spl.getContext('2
  for(const[a,b,k,z]of scenery){if(k==1){const f=vn(a/70,b/70,0,5)>.52?2:0;for(let i=0;i<6;i++){const r=11*Math.sqrt(rnd()),t=rnd()*TAU,x=a+r*Math.cos(t),y=b+r*Math.sin(t);if(free(x,y,16))add(rnd()<.8?f:1,x,y,z*.92)}for(let i=0;i<2;i++){const x=a+(rnd()-.5)*34,y=b+(rnd()-.5)*34;if(free(x,y,12))add(3,x,y,.9)}}
   else if(k==2){for(let i=0;i<4;i++){const t=rnd()*TAU,r=13+rnd()*11,x=a+r*Math.cos(t),y=b+r*Math.sin(t);if(free(x,y,12.5))add(rnd()<.7?2:4,x,y,.8)}}
   else{if(free(a,b,10))add(rnd()<.5?1:3,a,b,.9);const x=a+rnd()*30-15,y=b+rnd()*30-15;if(free(x,y,10))add(rnd()<.6?3:4,x,y,.8)}}
- if(ctx.M.pal!=1)for(let i=0;i<780;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40);if(free(x,y,10))add([0,1,3,3,4][rnd()*5|0],x,y,.75)}
- const gr=[];for(let i=0;i<31000&&gr.length<14000;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40);if(free(x,y,12)&&vn(x/33,y/33,0,8)>.42)gr.push([x,y,.6+rnd()*.7,rnd()*TAU])}
- const pal=ctx.M.pal||0,TG=[0,1,2,3,4];if(pal==1){TG[0]=TG[1]=TG[2]=5;gr.length=gr.length*.12|0;for(let i=0;i<20000&&L[0].length<880;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40),w=ctx.wet(x,y);if(w>-75&&w<-10&&free(x,y,9)&&rnd()<ss(-75,-10,w))add(0,x,y,.95)}}else if(pal==2){TG[0]=TG[1]=2;gr.length=gr.length*.1|0}L.push(gr);
+ if(ctx.M.pal!=1)for(let i=0;i<1120;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40);if(free(x,y,10))add([0,1,3,3,4][rnd()*5|0],x,y,.75)}
+ const gr=[];for(let i=0;i<44600&&gr.length<20000;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40);if(free(x,y,12)&&vn(x/33,y/33,0,8)>.42)gr.push([x,y,.6+rnd()*.7,rnd()*TAU])}
+ const pal=ctx.M.pal||0,TG=[0,1,2,3,4];if(pal==1){TG[0]=TG[1]=TG[2]=5;gr.length=gr.length*.12|0;for(let i=0;i<28800&&L[0].length<1260;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40),w=ctx.wet(x,y);if(w>-75&&w<-10&&free(x,y,9)&&rnd()<ss(-75,-10,w))add(0,x,y,.95)}}else if(pal==2){TG[0]=TG[1]=2;gr.length=gr.length*.1|0}L.push(gr);
  for(const m of trees){scene.remove(m);m.dispose()}const M=new T.Matrix4(),Q=new T.Quaternion(),U=new T.Vector3(0,1,0),V=new T.Vector3(),Sc=new T.Vector3(),col=new T.Color();
- trees=[];grass=[];treeSh=null;L.forEach((all,k)=>{const Z=Array.from({length:40},()=>[]);for(const t of all)Z[Math.min(4,t[0]/W*5|0)+5*Math.min(7,t[1]/H*8|0)].push(t);for(const l of Z){if(!l.length)continue;for(let i=l.length-1;i>0;i--){const j=rnd()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}const m=new T.InstancedMesh(k<5?treeG[TG[k]]:grassG,nMat,l.length);l.forEach(([a,b,s,r],i)=>{M.compose(V.set(a,hAt(a,b)-.2,b),Q.setFromAxisAngle(U,r),Sc.set(s,s*(.9+rnd()*.25),s));m.setMatrixAt(i,M);const v=.8+rnd()*.45;m.setColorAt(i,(pal==2||ctx.M.iklim&&b<mix(uKl.value.y,uKl.value.x,.45))&&k<4?col.setRGB(v*1.5,v*1.75,v*2.3):col.setRGB(v*(.95+rnd()*.25),v*1.0,v*.9))});m.castShadow=k<5;m.receiveShadow=true;m.computeBoundingSphere();m.userData={n:l.length,hi:m.geometry,lo:k<5?treeL[TG[k]]:null};scene.add(m);trees.push(m);if(k==5)grass.push(m)}})}
+ trees=[];grass=[];treeSh=null;L.forEach((all,k)=>{/* çalı ve kaya az parçadır, daha büyük kümelerde çizilir */const zx=k==3||k==4?4:6,zy=k==3||k==4?6:9,Z=Array.from({length:zx*zy},()=>[]);for(const t of all)Z[Math.min(zx-1,t[0]/W*zx|0)+zx*Math.min(zy-1,t[1]/H*zy|0)].push(t);for(const l of Z){if(!l.length)continue;for(let i=l.length-1;i>0;i--){const j=rnd()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}const m=new T.InstancedMesh(k<5?treeG[TG[k]]:grassG,nMat,l.length);l.forEach(([a,b,s,r],i)=>{M.compose(V.set(a,hAt(a,b)-.2,b),Q.setFromAxisAngle(U,r),Sc.set(s,s*(.9+rnd()*.25),s));m.setMatrixAt(i,M);const v=.8+rnd()*.45;m.setColorAt(i,(pal==2||ctx.M.iklim&&b<mix(uKl.value.y,uKl.value.x,.45))&&k<4?col.setRGB(v*1.5,v*1.75,v*2.3):col.setRGB(v*(.95+rnd()*.25),v*1.0,v*.9))});m.castShadow=k<5;m.receiveShadow=true;m.computeBoundingSphere();m.userData={n:l.length,hi:m.geometry,lo:k<5?treeL[TG[k]]:null};scene.add(m);trees.push(m);if(k==5)grass.push(m)}})}
 
 
 /* ---------- köprüler ---------- */
@@ -310,7 +312,7 @@ function town(c,g){const p=Pen(),K=c.cap?1.24:1,o=c.o,tc=TC[o];seed=31+c.id*977+
    else{p.box(0,-.6,0,l,h+.6,w,wc,3);const k=Math.floor(l/1.9);for(let j=0;j<k;j++)p.box((j-(k-1)/2)*1.9,h,w/2-.25,1,.9,.5,wc,3).box((j-(k-1)/2)*1.9,h,-w/2+.25,1,.9,.5,wc,3)}}}
  const m=new T.Mesh(p.geo(),bMat);m.castShadow=m.receiveShadow=true;m.position.set(c.x,3.3,c.y);m.userData={smoke};return m}
 const towns=new Map;
-function cities(){for(const[i,t]of towns)if(!ctx.S.c[i]){/* önceki haritadan kalan şehir */scene.remove(t.m);t.m.geometry.dispose();towns.delete(i)}for(const c of ctx.S.c){const g=ctx.age(c.o),k=[c.x|0,c.y|0,c.o,g,c.farm,c.market,c.wall,c.cap,ctx.dead(c)].join();const t=towns.get(c.id);if(t&&t.k==k)continue;if(t){scene.remove(t.m);t.m.geometry.dispose()}const m=town(c,g);scene.add(m);towns.set(c.id,{k,m})}flags()}
+function cities(){for(const[i,t]of towns)if(!ctx.S.c.some(c=>c.id==i)){/* önceki haritadan kalan ya da yıkılan şehir */scene.remove(t.m);t.m.geometry.dispose();towns.delete(i)}for(const c of ctx.S.c){const g=ctx.age(c.o),k=[c.x|0,c.y|0,c.o,g,c.farm,c.market,c.wall,c.cap,ctx.dead(c)].join();const t=towns.get(c.id);if(t&&t.k==k)continue;if(t){scene.remove(t.m);t.m.geometry.dispose()}const m=town(c,g);scene.add(m);towns.set(c.id,{k,m})}flags()}
 
 /* ---------- askerler ---------- */
 const skin=C('#b98a66'),leather=C('#46301e'),steel=C('#8f9498'),bronze=C('#9a7434'),wood=C('#5d4027'),black=C('#1b1a19'),khaki=C('#6b6345'),olive=C('#4b5338'),hide=C('#563822'),white=C('#cfc8b6'),mail=C('#75797c'),hairC=C('#2c2019');
@@ -774,7 +776,8 @@ function alive(S,dt,still){if(!still)lifeT+=dt;const t=lifeT,q=(v,n)=>Math.sign(
 let inset=0,insB=0,vw=1,vh=1,flip=false,dist=1000,pitch=1,base=[CX,CY],zoom=1/MK,pan=[0,0],pr=2;const V=new T.Vector3(),F=new T.Vector3();
 const turn=()=>{flip=vw>vh*1.05&&!ctx?.M?.kara},tall=()=>ctx?.M?.kara&&vw>vh*1.05?.62:1;/* gerçek haritada kuzey hep yukarıda. Yan ekranda harita boyuna sığdırılmaz, yukarı aşağı kaydırılır */
 const fwd=()=>flip?[-1,0]:[0,-1];/* ekranın yukarısı */
-function aim(z=zoom,px=pan[0],pz=pan[1],d=dist){const p=pitch-(z>1?.20*Math.min(1,(z-1)/2)+.12*ss(6,14,z):0),[ux,uz]=fwd(),D=d/z,tx=base[0]+px,tz=base[1]+pz;F.set(tx,3,tz);
+let eyeN=0,eye0=0;/* kamera her kıpırdadığında artar */
+function aim(z=zoom,px=pan[0],pz=pan[1],d=dist){eyeN++;const p=pitch-(z>1?.20*Math.min(1,(z-1)/2)+.12*ss(6,14,z):0),[ux,uz]=fwd(),D=d/z,tx=base[0]+px,tz=base[1]+pz;F.set(tx,3,tz);
  cam.position.set(tx-ux*Math.cos(p)*D,3+Math.sin(p)*D,tz-uz*Math.cos(p)*D);cam.up.set(0,1,0);cam.lookAt(F);cam.near=D*.35;cam.far=D*3+400;cam.updateProjectionMatrix();cam.updateMatrixWorld();uCam.value.copy(cam.position)}
 function fit(){cam.aspect=vw/vh;const w=(flip?1770:1142)*MK,h=(flip?1142:1770)*MK*tall(),e0=ctx?.M?.kara?.34:.62;pitch=Math.asin(cl((w*vh/vw)/h*.98,.76,.9));base=[CX,CY];const pt=[];for(let i=0;i<40;i++){const a=i/40*TAU,q=(v,n)=>Math.sign(v)*Math.pow(Math.abs(v),n);pt.push([CX+524*MK*q(Math.cos(a),e0),CY+837*MK*tall()*q(Math.sin(a),e0)])}
  const ext=()=>{let a=9,b=-9,c=9,d=-9;for(const q of pt){V.set(q[0],2,q[1]).project(cam);a=Math.min(a,V.x);b=Math.max(b,V.x);c=Math.min(c,V.y);d=Math.max(d,V.y)}return[a,b,c,d]};
@@ -787,11 +790,11 @@ const pick=(X,Y)=>{V.set(X/vw*2-1,1-Y/vh*2,.5).unproject(cam).sub(cam.position).
 const project=(a,b,h=0)=>{V.set(a,gY(a,b)+h,b).project(cam);return[(V.x+1)/2*vw,(1-V.y)/2*vh]};
 const scaleAt=(a,b)=>{V.set(a,3,b);return vh/(2*Math.tan(cam.fov*Math.PI/360)*V.distanceTo(cam.position))};
 function light(){const[ux,uz]=fwd(),rx=-uz,rz=ux;/* güneş ekranın sol üstünde */
- const c0=Math.cos(sunA),s0=Math.sin(sunA),lx=-rx*.78+ux*.34,lz=-rz*.78+uz*.34,s=V.set(lx*c0-lz*s0,sunH,lx*s0+lz*c0).normalize();uSun.value.copy(s);const r=Math.min(1000*MK,975/zoom*1.12+18),k=sun.shadow.camera,q=r/1024,sx=Math.round((base[0]+pan[0])/q)*q,sz=Math.round((base[1]+pan[1])/q)*q;sun.target.position.set(sx,0,sz);sun.position.set(sx+s.x*1600,s.y*1600,sz+s.z*1600);
- if(k.right!=r){k.left=k.bottom=-r;k.right=k.top=r;k.near=40;k.far=3350;k.updateProjectionMatrix()}}
+ const c0=Math.cos(sunA),s0=Math.sin(sunA),lx=-rx*.78+ux*.34,lz=-rz*.78+uz*.34,s=V.set(lx*c0-lz*s0,sunH,lx*s0+lz*c0).normalize();uSun.value.copy(s);const r=Math.min(1000*MK,975/zoom*1.12+18),k=sun.shadow.camera,q=r/1024,sx=Math.round((base[0]+pan[0])/q)*q,sz=Math.round((base[1]+pan[1])/q)*q;sun.target.position.set(sx,0,sz);const sd=Math.max(1600,r*1.07);sun.position.set(sx+s.x*sd,s.y*sd,sz+s.z*sd);
+ if(k.right!=r){k.left=k.bottom=-r;k.right=k.top=r;k.near=40;k.far=3350*Math.max(1,r/1500);k.updateProjectionMatrix()}}
 
 /* ---------- son işlem: ışık parlaması, renk, keskinlik. Yavaş telefonda kapanır ---------- */
-const post=(()=>{try{const HF={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false};const A=new RTC(4,4,{...HF,samples:4}),B=new RTC(4,4,{...HF,depthBuffer:false}),D=new RTC(4,4,{...HF,depthBuffer:false}),cm=new T.OrthographicCamera(-1,1,1,-1,0,1),
+const post=(()=>{try{const HF={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false};const A=new RTC(4,4,{...HF,samples:4,resolveDepthBuffer:false}),B=new RTC(4,4,{...HF,depthBuffer:false}),D=new RTC(4,4,{...HF,depthBuffer:false}),cm=new T.OrthographicCamera(-1,1,1,-1,0,1),
  vs='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',mk=(uniforms,f)=>new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:'varying vec2 u;'+f,depthTest:false,depthWrite:false,toneMapped:false}),
  br=mk({t:{value:null},p:{value:new T.Vector2()}},'uniform sampler2D t;uniform vec2 p;vec3 g(vec2 o){vec3 c=min(texture2D(t,u+o*p).rgb,vec3(12.));float l=max(c.r,max(c.g,c.b));return c*smoothstep(.85,1.9,l);}void main(){gl_FragColor=vec4((g(vec2(-1.,-1.))+g(vec2(1.,-1.))+g(vec2(-1.,1.))+g(vec2(1.,1.)))*.25,1.);}'),
  bl=mk({t:{value:null},d:{value:new T.Vector2()}},'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316;c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}'),
@@ -812,18 +815,18 @@ const st=new Map,M4=new T.Matrix4(),Q=new T.Quaternion(),Q2=new T.Quaternion(),U
 const RC=['#ff5a45','#5f86ff','#ffffff','#cf7bff','#ffc23a','#8bf04a','#ff8dbd','#4fe0ee'].map(c=>new T.Color(c)),SEL=new T.Color('#fff2b8');
 /* bilgisayarda en üst kademe ekrandan sık çizilir, kenarlar ve dokular keskinleşir */
 const fine=matchMedia('(pointer:fine)').matches&&R.capabilities.maxTextureSize>=8192,ratio=()=>Math.min(pr,Math.max(devicePixelRatio||1,fine&&!q?1.5:1));
-const setQ=()=>{pr=[2,1.6,1.4,1.1][q];const z=q>1?1024:fine&&!q?4096:2048;if(sun.shadow.mapSize.x!=z){sun.shadow.mapSize.set(z,z);sun.shadow.map?.dispose();sun.shadow.map=null}R.setPixelRatio(ratio());R.setSize(vw,vh,false)};
+const setQ=()=>{pr=[2,1.6,1.4,1.1][q];const z=q>1?1024:fine&&!q?4096:2048;if(sun.shadow.mapSize.x!=z){sun.shadow.mapSize.set(z,z);sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.needsUpdate=true}R.setPixelRatio(ratio());R.setSize(vw,vh,false)};
 /* yalnız dolu kısmı ekran kartına gönderir */
 const send=m=>{for(const[a,k]of[[m.instanceMatrix,16],[m.userData.a,4]]){a.clearUpdateRanges();a.addUpdateRange(0,m.count*k);a.needsUpdate=true}};
 const putI=(m,x,y,z,r,s,a,fall=0,ax=AX)=>{if(m.count>=m.instanceMatrix.count)return;const i=m.count++;Q.setFromAxisAngle(UP,r);if(fall)Q.multiply(Q2.setFromAxisAngle(ax,-fall));m.setMatrixAt(i,M4.compose(PV.set(x,y,z),Q,ONE.set(s,s,s)));m.userData.a.array.set(a,i*4)};
-const U1={},Vk='cag-kalite-12';let warm=[];let frame=0,q=0,qs=[],qw=40,FB=[0,0,0,0];
+const U1={};let warm=[];let frame=0,q=0,qs=[],qw=40,FB=[0,0,0,0];
 /* ekranın yerdeki izdüşümü: görünmeyen askerler hesaba katılmaz */
 const frus=()=>{const c=[[0,0],[vw,0],[vw,vh],[0,vh]].map(([a,b])=>pick(a,b)),x=c.map(v=>v[0]),z=c.map(v=>v[1]);FB=[Math.min(...x)-30,Math.max(...x)+30,Math.min(...z)-30,Math.max(...z)+30]},seenAt=(a,b)=>a>FB[0]&&a<FB[1]&&b>FB[2]&&b<FB[3];
 function render(S,dt,o){ctx.S=S;frame++;uZ.value=1.13/Math.sqrt(zoom);AS=mix(2.5,1.28,cl((zoom*.575-.575)/2.2));const still=o.calm;if(!still)uT.value+=dt;const gdt=o.running?dt*o.speed:0;
  /* yavaş telefonda çözünürlüğü düşür */
- if(o.running&&dt<.099){qs.push(dt);if(qs.length>=qw){const a=qs.sort((a,b)=>a-b)[qs.length>>1];qs=[];qw=60;if(a>.0235&&q<3){q++;setQ();try{localStorage.setItem(Vk,q)}catch{}}}}
+ if(o.running&&dt<.099){qs.push(dt);if(qs.length>=qw){const a=qs.sort((a,b)=>a-b)[qs.length>>1];qs=[];qw=60;if(a>.0235&&q<(aa?3:2)){q++;setQ();try{localStorage.setItem(Vk,q)}catch{}}}}
  if(warm.length&&frame%14==0){const[t,g,l]=warm.shift();kind(t,g,l)}
- for(const m of grass)m.visible=zoom>3.4&&q<2;{const l=zoom<(q>1?3:1.7)?1:0;if(l!=terL){terL=l;for(const m of terrain)m.geometry.setIndex(terI[l])}}{const c=zoom>(q>1?6:3.4)?2:zoom>1.9&&q<3?1:0;if(c!==treeSh){treeSh=c;for(const m of trees)if(m.userData.lo){m.castShadow=c>0;m.geometry=c>1?m.userData.hi:m.userData.lo;m.count=Math.ceil(m.userData.n*(c?1:.8))}}}daylight(S,o);defs(S,gdt,o);
+ for(const m of grass)m.visible=zoom>3.4&&q<2;{const l=zoom<(q>1?3:1.7)?1:0;if(l!=terL){terL=l;for(const m of terrain)m.geometry.setIndex(terI[l])}}{const c=zoom>(q>1?6:3.4)?2:zoom>1.9&&q<3?1:zoom>1.05?0:-1;/* -1: harita bütün görünürken ağaçlar iyice küçüktür, daha azı çizilir */if(c!==treeSh){treeSh=c;for(const m of trees)if(m.userData.lo){m.castShadow=c>0;m.geometry=c>1?m.userData.hi:m.userData.lo;m.count=Math.ceil(m.userData.n*(c>0?1:c?.56:.8))}}}daylight(S,o);defs(S,gdt,o);
  for(const k in kinds)kinds[k].count=0;for(const c of cars)c.count=0;marks.count=0;
  const live=new Set;frus();lods(S);const crowd=cl(1.25-ps.length/[1300,900,600,400][q],.12,1)*mix(.5,1,ss(.7,2.4,zoom));few=crowd;
  const al=o.al??1,ip=(a,b)=>a==null||Math.abs(a-b)>30?b:a+(b-a)*al;for(const u0 of S.u){const u=U1;u.x=ip(u0.px,u0.x);u.y=ip(u0.py,u0.y);u.id=u0.id;u.o=u0.o;u.t=u0.t;u.go=u0.go;u.cd=u0.cd;u.ax=u0.ax;u.ay=u0.ay;live.add(u.id);const g=ctx.age(u.o);let e=st.get(u.id);if(!e||e.o!=u.o||e.S!=S){e={id:u.id,x:u.x,y:u.y,r:u.o?Math.PI:0,w:0,ph:u.id*1.7,o:u.o,S,flip};e.r=u.o?0:Math.PI;st.set(u.id,e)}
@@ -835,7 +838,7 @@ function render(S,dt,o){ctx.S=S;frame++;uZ.value=1.13/Math.sqrt(zoom);AS=mix(2.5
   if(gdt&&u.go&&Math.random()<gdt*(u.t==2?2.2:.5)*few&&y>.6)dust(u.x,u.y,1,u.t==2?.9:.6)}
  for(const[id,e]of st)if(!live.has(id)){st.delete(id);if(e.S==S&&e.t!=null){const burn=nukes.some(n=>n.t<1&&Math.hypot(n.x-e.x,n.z-e.y)<n.r);corpses.push({...e,t0:0,l0:e.b>.5?4.5:14,burn});if(e.b>.5){/* gemi batar */if(e.g>1)boom(e.x,4,e.y,1.1);else toss(e.x,3,e.y,7,15,[.16,.1,.05],1);spray(e.x,1,e.y,9,20,0,.5);for(let i=many(7);i>0;i--)puff(e.x+Rn()*9,.8,e.y+Rn()*9,{vy:5+Math.random()*5,l:1.2,a:.5,s0:2,s1:8,c:[.85,.92,.93]})}else if(e.t==3||e.t==4||e.t==2&&e.g>2){const y=gY(e.x,e.y);if(e.g>1){boom(e.x,y+3,e.y,1.35,{met:1});fires.push({x:e.x,y:y+2,z:e.y,s:1,t:0,l:13})}else{dust(e.x,e.y,8,1.3);toss(e.x,y+3,e.y,9,17,[.12,.075,.04],1.2);fires.push({x:e.x,y:y+1,z:e.y,s:.7,t:0,l:8})}if(fires.length>14)fires.shift()}else{dust(e.x,e.y,3);if(zoom>2.4)stain(e.x,e.y,2,7,30)}if(corpses.length>70)corpses.shift()}}
  corpses=corpses.filter(c=>{c.t0+=gdt;if(c.t0>c.l0||c.S!=S)return false;if(c.b>.5){if(seenAt(c.x,c.y)){const k=c.t0/c.l0;putI(kind('b',c.g,0),c.x,-.2-k*k*13*AS,c.y,c.r,AS*.8,[c.ph,0,0,c.o],Math.min(1.1,c.t0*.42),c.id%2?AZ:AX);if(gdt&&Math.random()<gdt*5*few)puff(c.x+Rn()*8,.5,c.y+Rn()*8,{l:1.5,a:.35,s0:1.5,s1:6,c:[.85,.92,.93]})}return true}const f=Math.min(1,c.t0/.7),mech=c.t>2||c.t==2&&c.g>2;if(seenAt(c.x,c.y))putI(kind(c.t,c.g,lodAt(c.x,c.y)),c.x,gY(c.x,c.y)-Math.max(0,c.t0-c.l0+2.4)*1.2-(mech?.3:0),c.y,c.r,AS,[c.ph,0,mech?0:-Math.max(.01,f),c.o+(c.burn||mech?8:0)]);return true});
- for(const v of S.v){const m=cars[ctx.age(v.o)>2?1:0],G=S.c[v.back?v.a:v.b];{const vx=ip(v.px,v.x),vy=ip(v.py,v.y),to=v.wx!=null?Math.atan2(v.wx-v.x,v.wy-v.y):Math.atan2(G.x-v.x,G.y-v.y);let d=(to-(v.rr??to))%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;v.rr=(v.rr??to)+d*Math.min(1,dt*5);const w=afloat(vx,vy)?1:0,a=[(v.x+v.y)*.8,still||!o.running?0:1,0,v.o];v.fl=v.fl==null?w:cl(v.fl+(w?1:-1)*gdt*2.6);if(v.fl>0){const g=ctx.age(v.o);sail(m,g,v.o,vx,gY(vx,vy),vy,v.rr,1.1,a,v.fl,v.a+v.b,still);if(gdt&&v.fl>.6)wake(vx,vy,v.rr,g,.95,gdt)}else putI(m,vx,gY(vx,vy),vy,v.rr,.95,a)}}
+ for(const v of S.v){const m=cars[ctx.age(v.o)>2?1:0],G=S.c.find(c=>c.id==(v.back?v.a:v.b))||v;{const vx=ip(v.px,v.x),vy=ip(v.py,v.y),to=v.wx!=null?Math.atan2(v.wx-v.x,v.wy-v.y):Math.atan2(G.x-v.x,G.y-v.y);let d=(to-(v.rr??to))%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;v.rr=(v.rr??to)+d*Math.min(1,dt*5);const w=afloat(vx,vy)?1:0,a=[(v.x+v.y)*.8,still||!o.running?0:1,0,v.o];v.fl=v.fl==null?w:cl(v.fl+(w?1:-1)*gdt*2.6);if(v.fl>0){const g=ctx.age(v.o);sail(m,g,v.o,vx,gY(vx,vy),vy,v.rr,1.1,a,v.fl,v.a+v.b,still);if(gdt&&v.fl>.6)wake(vx,vy,v.rr,g,.95,gdt)}else putI(m,vx,gY(vx,vy),vy,v.rr,.95,a)}}
  civ(S,dt,still);
  for(const m of[...Object.values(kinds),...cars]){m.visible=m.count>0;m.castShadow=zoom>1.5;if(m.count)send(m)}
  marks.visible=marks.count>0;marks.instanceMatrix.needsUpdate=true;marks.instanceColor.needsUpdate=true;
@@ -861,17 +864,17 @@ function render(S,dt,o){ctx.S=S;frame++;uZ.value=1.13/Math.sqrt(zoom);AS=mix(2.5
  let i=0;for(let k=ps.length-1;k>=0;k--){const p=ps[k];p.t+=o.running||p.k==0?dt*(o.running?o.speed:.6):0;if(p.t>=p.l){ps.splice(k,1);continue}}
  for(const p of ps){const f=p.t/p.l,d=dt*(o.running?o.speed:.6);p.x+=p.vx*d;p.y+=p.vy*d;p.z+=p.vz*d;p.vx*=1-d*.9;p.vz*=1-d*.9;pP[i*3]=p.x;pP[i*3+1]=p.y;pP[i*3+2]=p.z;pC.set([p.c[0],p.c[1],p.c[2],p.a*(p.k==2?1-f:Math.min(1,f*14+(p.k?.5:0))*(1-f*f))],i*4);pS[i*4]=mix(p.s0,p.s1,Math.sqrt(f));pS[i*4+1]=p.k;pS[i*4+2]=f;pS[i*4+3]=p.r;i++}
  pg.setDrawRange(0,i);for(const k in pg.attributes)pg.attributes[k].needsUpdate=true;uPx.value=vh*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));
- const c=S.c[o.city];selRing.visible=!!c&&c.o==0;if(selRing.visible){const k=c.cap?1.12:.98;selRing.position.set(c.x,4.1,c.y);selRing.scale.set(k,1,k*.95)}
- glide(dt);light();if(shake>.01&&!still){aim();const a=shake*5/zoom;cam.position.x+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a;cam.updateMatrixWorld();shake*=Math.pow(.25,dt)}else if(shake){shake=0;aim()}if(frame<3||frame%(q>1?3:2)==1)sun.shadow.needsUpdate=true;lights(gdt);battle(gdt);R.info.reset();if(post&&q<2)post();else R.render(scene,cam)}
+ const c=S.c.find(c=>c.id==o.city);selRing.visible=!!c&&c.o==0;if(selRing.visible){const k=c.cap?1.12:.98;selRing.position.set(c.x,4.1,c.y);selRing.scale.set(k,1,k*.95)}
+ glide(dt);light();if(shake>.01&&!still){aim();const a=shake*5/zoom;cam.position.x+=(Math.random()-.5)*a;cam.position.z+=(Math.random()-.5)*a;cam.updateMatrixWorld();shake*=Math.pow(.25,dt)}else if(shake){shake=0;aim()}/* uzaktan bakınca asker gölgesi yoktur: kamera ve gök durgunsa gölgeler seyrek yenilenir */{const go=zoom>1.5||eyeN!=eye0||plM.size||S.b.length;eye0=eyeN;if(frame<3||frame%(go?q>1?3:2:6)==1)sun.shadow.needsUpdate=true}lights(gdt);battle(gdt);R.info.reset();if(post&&(q<2||!aa))post();else R.render(scene,cam)}
 
 /* ---------- düğmelerdeki asker resimleri ---------- */
 function icons(cs,g){for(const v of uFl.value)v.w=0;const s=new T.Scene(),c=new T.PerspectiveCamera(24,1,1,200),L=new T.DirectionalLight('#fff3dc',3.6);L.position.set(-6,9,8);s.add(L,new T.HemisphereLight('#cfe0ee','#6b6450',1.5));s.environment=scene.environment;s.environmentIntensity=.6;
- const z=R.getPixelRatio();R.setPixelRatio(1);R.setSize(224,192,false);
- cs.forEach((cv,t)=>{const m=inst(soldier(t,g,0),uMat,1);if(t>2)m.geometry.scale(.9,.9,.9);scene.remove(m);s.add(m);putI(m,0,0,0,.65,1,[0,0,0,0]);m.instanceMatrix.needsUpdate=m.userData.a.needsUpdate=true;const v=t>2||t==2&&g>2;c.aspect=cv.width/cv.height;c.updateProjectionMatrix();c.position.set(0,v?15:11,v?41:40);c.lookAt(0,v?3:t==2?6.3:5.9,0);c.updateMatrixWorld();R.setClearColor(0,0);R.render(s,c);const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.drawImage(canvas,0,0,cv.width,cv.height);s.remove(m);m.geometry.dispose();m.dispose()});
+ const z=R.getPixelRatio();R.setPixelRatio(1);R.setSize(448,384,false);
+ cs.forEach((cv,t)=>{const m=inst(soldier(t,g,0),uMat,1);if(t>2)m.geometry.scale(.9,.9,.9);scene.remove(m);s.add(m);putI(m,0,0,0,.65,1,[0,0,0,0]);m.instanceMatrix.needsUpdate=m.userData.a.needsUpdate=true;const v=t>2||t==2&&g>2;c.aspect=cv.width/cv.height;c.updateProjectionMatrix();c.position.set(0,v?15:11,v?41:40);c.lookAt(0,v?3:t==2?6.3:5.9,0);c.updateMatrixWorld();R.setClearColor(0,0);R.render(s,c);const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';x.drawImage(canvas,0,0,cv.width,cv.height);s.remove(m);m.geometry.dispose();m.dispose()});
  R.setPixelRatio(z);R.setSize(vw,vh,false)}
 
 let lost=false;canvas.addEventListener('webglcontextlost',()=>lost=true);canvas.addEventListener('webglcontextrestored',()=>lost=false);
-try{q=Math.min(3,+localStorage.getItem(Vk)||0);setQ()}catch{}
+q=q0;setQ();
 /* maçtaki ülkelerin renkleri (rk: renk numaraları) ve bayrakları (ul). Renkle üretilmiş modeller yeniden yapılır */
 const PAL=[TC.slice(0,8),RC.slice(),uTeam.value.slice(),uDye.value.slice()];let rkK='';
 function renk(rk,ul){flagDraw(ul);const k=rk.join();if(k==rkK)return;rkK=k;[TC,RC,uTeam.value,uDye.value].forEach((a,i)=>{for(let o=0;o<8;o++)a[o]=PAL[i][rk[o]]});
@@ -881,7 +884,7 @@ return{
  refresh(S){ctx.S=S;cities();territory();warm=[];const L=S.p.filter(p=>!p.out).map(p=>p.age),W0=new Set([...L,...L.map(a=>Math.min(4,a+1))]);for(const g of W0)for(let t=0;t<5;t++)for(const l of[2,1,0])if(!kinds[t+'_'+g+l])warm.push([t,g,l]);if(ctx.M.br.some(q=>q.sea)||ctx.M.river)for(const g of W0)if(!kinds['b_'+g+0])warm.push(['b',g,0])},
  resize(w,h,top=0,bot=0){inset=top;insB=bot;vw=w;vh=h;turn();R.setPixelRatio(ratio());R.setSize(w,h,false);fit()},
  render(...a){if(!lost)render(...a)},pick,project,scaleAt,icons,
- get zoom(){return zoom},zmin:1/MK,
+ get zoom(){return zoom},get eye(){return eyeN},get busy(){return warm.length>0||!!tgt||vT>0},zmin:1/MK,
  /* ekrandaki bir noktayı sabit tutarak yakınlaş, sonra kaydır */
  zoomAt(k,X,Y){tgt=null;vel=[0,0];const a=pick(X,Y);zoom=cl(zoom*k,1/MK,19);clampPan();const b=pick(X,Y);pan[0]+=a[0]-b[0];pan[1]+=a[1]-b[1];clampPan()},
  drag(X0,Y0,X1,Y1,keep){tgt=null;const a=pick(X0,Y0),b=pick(X1,Y1),t=performance.now(),h=Math.max(8,t-(this.t0||0))/1000;this.t0=t;pan[0]+=a[0]-b[0];pan[1]+=a[1]-b[1];if(keep){const k=Math.min(1,h*22),m=1500/zoom;vel[0]=mix(vel[0],cl((a[0]-b[0])/h,-m,m),k);vel[1]=mix(vel[1],cl((a[1]-b[1])/h,-m,m),k)}clampPan()},

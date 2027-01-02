@@ -28,7 +28,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html`, `grafik.js`, `haritalar.js` veya `ses.js` değiştirilir.
-2. Sürüm numarası her yerde birden artırılır (20 yerine 21): `sw.js` içinde `cag-ve-sinir-v20`, `sw.js` ve `index.html` içinde `haritalar.js?v=20`, `grafik.js?v=20` ve `ses.js?v=20`, `index.html` içinde `const VER=20`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası her yerde birden artırılır (24 yerine 25): `sw.js` içinde `cag-ve-sinir-v24`, `sw.js` ve `index.html` içinde `haritalar.js?v=24`, `grafik.js?v=24` ve `ses.js?v=24`, `index.html` içinde `const VER=24`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -41,7 +41,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Çağlar:** Antik, Orta, Barut, Sanayi, Modern. Bedeli her iki kaynaktan 260, 560, 1000, 1500.
 - **Askerler:** Beş tür. Yaya atlıyı, atlı okçuyu, okçu yayayı yener. Kuşatma silahı (mancınık, top, obüs, roketatar) şehir duvarını yıkar ama şehre kendisi giremez. İkmal arabası 125 birim çevresindeki orduyu düşman toprağında erimekten korur. Ordu dizilişle ve en yavaş birliğin hızında yürür.
 - **Binalar:** Tarla, Pazar, Sur. Her biri en çok 3. seviye.
-- **Harita:** 1680 x 2584 birim, sekiz harita. Sürüm 10'da 1,25 kat, sürüm 12'de 1,5 kat oldu (ilk ölçüye göre), şehirlerin arası açıldı. Harita verileri hâlâ 1120 x 1720'ye göre yazılır, `MK` ile büyütülür (`index.html` ve `grafik.js` içinde aynı olmalı). Yeni beşi: Büyük Göller 17, İç Deniz 17, Nehir Boyu 18, Büyük Çöl 19, Karlı Dağlar 19 şehir. Eskiler: Yeşil Ada 31, İki Kıyı 27, Dağ Geçidi 29. Göl ve deniz ancak deniz yollarından geçilir, ırmaklar köprüden.
+- **Şehir yıkma (sürüm 23):** Bina sekmesindeki “Şehri yık” seçili şehri haritadan bütünüyle siler, önce bir kez sorar. Son şehir yıkılamaz. Binaların bedelinin %30'u ve sıradaki askerlerin parası geri gelir. Başkent yıkılırsa başkentlik en güvenli şehre geçer. Askerler ve savunma binaları kalır. Saldırı altındayken de yıkılabilir. Bilgisayar kendi şehrini yıkmaz.
+- **Harita:** 2016 x 3096 birim, on bir harita. Sürüm 10'da 1,25 kat, sürüm 12'de 1,5 kat, sürüm 24'te 1,8 kat oldu (ilk ölçüye göre; sürüm 24 eni ve boyu %20 büyüttü), şehirlerin arası açıldı. Harita verileri hâlâ 1120 x 1720'ye göre yazılır, `MK` ile büyütülür (`index.html` ve `grafik.js` içinde aynı olmalı). Yeni beşi: Büyük Göller 17, İç Deniz 17, Nehir Boyu 18, Büyük Çöl 19, Karlı Dağlar 19 şehir. Eskiler: Yeşil Ada 31, İki Kıyı 27, Dağ Geçidi 29. Göl ve deniz ancak deniz yollarından geçilir, ırmaklar köprüden.
 - **Ekran:** Her ordunun bayrağı var (renk ülke, simge tür, sayı asker). Oklar yürüyüş yönünü gösterir. Üstteki şerit her ülkenin ne yaptığını yazar. Sarı düğme sıradaki en gerekli işi tek dokunuşla yapar. Kendi bayrağına dokun, sonra hedefe dokun.
 - **Ordu sınırı:** 26 + şehir x16 (dokuzuncu şehirden sonra sende x12, bilgisayarda x2; sürüm 18’de şehir başına 10 arttı) + çağ x5, seferberlik +25. Dörtten çok rakipte bilgisayar orduları %18, altıdan çok rakipte %30 küçülür.
 - **Savunma binaları:** Kule (tek hedef), mancınık/top (alan hasarı, uzun menzil), hisar (sağlam, sınırı genişletir, askeri iyileştirir). Kendi sınırına kurulur. Sınır: 4 + şehir x2 + çağ (sürüm 18). Her bina sonrakini %6 pahalandırır. Çağla görünüşü ve gücü değişir.
@@ -75,13 +76,15 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `haritalar.js`: `HARITA` (gerçek haritalar, Natural Earth, kamu malı), `ULKE` (ad, sevdiği renkler, şehirler; sırası değişmez, sona eklenir), `TARAFSIZ`, `BAYRAKLAR` (8 sütunlu tek resim, flag-icons, MIT, `BAYRAK-LISANS.txt`)
 - `ulkeler`, `tints`, `starts`, `pickUlke`: maçın ad ve renkleri, renk dağıtma, başlangıç şehirleri, seçim ekranı. `COL` ve benzeri diziler maça göre yeniden dizilir, 3B tarafı `G.renk`
 - `shoreMap`, `shoreAt`: gerçek haritada kıyıya uzaklık. `m.su`: haritada geçilmez su var. `towns_`: hayali haritada şehir adları. `wide`: harita yan yatsın mı
+- `cty(id)`: şehre numarasıyla ulaşır. Yıkılan şehir `S.c` listesinden çıkar, bu yüzden `S.c[id]` yazılmaz; `c.id` haritadaki `sites` sırasıdır
+- `razeCity`, `canRaze`, `razeGain`, `askRaze`: şehir yıkma. `safest`, `crown`: yeni başkent
 - `DEF`, `place`, `noPlace`: savunma binaları
 - `ROK`, `launch`, `blast`: roketler ve atom bombası
 - `buyPlane`, `sortie`, `fly`, `flak`, `aiAir`: hava alanı ve uçaklar. `guard`: koruma görevi (`d.gd`), `watch`: nöbetçilere hedef dağıtır, `eight`: sekiz çizgisi, `avail`: görev alabilecek uçaklar
 - `S.tm`, `S.pc`, `S.op`: ittifak, barış ve güven. `ties`, `foes`: kim kime düşman. `join`, `leave`, `war`, `setPeace`, `won`
 - `chars`, `strain`, `boss`, `tense`, `luring`: huylar, ittifak içi gerginlik, ezici ittifak, gerginlik haberi, taraf değiştirme. `ai` içindeki `crowd`: bir ülkeye yığılma sınırı
 - `SPY`, `sendSpy`, `spyWork`, `spyP`: casuslar. `silos`, `armed`, `rest`: roket üsleri ve yenilenme
-- `grow`: eski sürümlerin maçını büyüyen haritaya taşır
+- `grow`: eski sürümlerin maçını büyüyen haritaya taşır (`S.ver` 9). `ashore`: taşınınca suya düşenleri karaya çeker
 - `ask`: senin isteklerin. `offer`, `answer`: sana gelen teklifler. `call`: müttefikleri çağırma. `aiDip`: rakiplerin diplomasisi. `diplo`: ekran
 - `MAPS.push`: yeni haritalar. `half` yarısı, öbür yarısı aynalanır, yollar, başkentler ve köprüler kendiliğinden hesaplanır
 - `field`, `steer`: yol bulma. `order`: dizilişle yürüyüş emri
@@ -89,7 +92,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `nations`, `doing`, `news`, `feed`: ülke şeridi ve haberler. `advice`: sıradaki iş. `govern`: halkın kurduğu ekonomi. `gone`: haritada bir şeyi kalmayan ülkeyi eler, `left`, `count`: bir ülkeden kalanlar, `lastStand`: şehirsiz ülkenin son saldırısı, `radAt`, `flee`: radyasyon
 - `grid`, `around`: kalabalık orduda hızlı komşu arama
 - `drawMini`: küçük harita
-- `migrate`: v2, v3 ve v4 kayıtlarını büyük haritaya taşır (`S.ver` 8)
+- `migrate`: v2, v3 ve v4 kayıtlarını büyük haritaya taşır
 - `ai`, `aiDef`: rakibin kararları
 - `step`: oyunun her anındaki hesaplar
 - `draw3`: 3B görüntünün üstündeki yazılar ve can çubukları
@@ -109,7 +112,7 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `smokeAt`, `dust`, `flame`, `explode`, `boom`, `thud` (taş gülle), `muzzle`, `shoot`: efektler. `fit`, `zoomAt`, `drag`: kamera.
 - `ship`: çağa göre gemiler. `afloat`: gemi gereken su. `sail`: gemiyi ve güvertedeki birliği çizer. `wake`: köpük. `lane` (`bridge` içinde): iskele, şamandıra, kesik çizgi. Hangi geçidin deniz olduğu `index.html` içinde `m.br` listesinde `sea` ile yazılıdır.
 - `man`: gerçekçi asker modeli. `rocketG`, `missG`: roketler. `post`: ışık parlaması, renk ve keskinlik katmanı, telefon yavaşsa kapanır.
-- Arazi 54, ağaçlar 40 parçadır, ekranda görünmeyen parça çizilmez. Uzaktan bakınca ağaçların yarısı çizilir.
+- Arazi 54, ağaçlar 54 parçadır, ekranda görünmeyen parça çizilmez. Uzaktan bakınca ağaçların yarısı çizilir.
 - `flagM`, `flags`: şehirlerdeki gerçek bayraklar, hepsi tek çizim. `uKl`: gerçek haritada kuzeyin karı, güneyin kuraklığı (`iklim`). `tall`: yan ekranda gerçek haritanın ne kadarının sığdığı.
 - Tarla parselleri ve kaya katmanları `terMat` içinde. Ortam gölgesi `land` içinde hesaplanır. `territory`: 8 ülkenin sınırı iki dokuda tutulur.
 - `uRad`: arazideki radyasyon lekesi. `nukes` içinde `k` patlamanın büyüklüğü, `hy` hidrojen bombası.
@@ -140,9 +143,20 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `few`: kalabalık savaşta ve uzaktan bakınca efekt parçası azalır. Ekran dışındaki atışların efekti çizilmez.
 - `loop`: bir karede hesap 14 ms'yi geçerse oyun donmak yerine biraz yavaşlar.
 
+## Isınma (sürüm 22)
+
+- `loop`: 120 Hz ekranda kareler birer atlanır, saniyede 60 kare çizilir. 60 ve 90 Hz ekranlar etkilenmez.
+- Oyun dururken (menü, duraklatma, diplomasi, çağ seçimi) görüntü bir saniye sonra donar. Dururken haritayı değiştiren yeni bir iş eklenirse `dirty=true` ya da `idle_=0` yapmalı, yoksa ekranda görünmez. `G.busy`: modeller hazırlanıyor ya da kamera uçuyor, donma bekler.
+- `draw3`: kamera dururken yazılar ve bayraklar iki karede bir çizilir. `G.eye` kamera kıpırdadıkça artar.
+- Uzaktan bakınca ve hava aracı yokken gölgeler iki yerine altı karede bir yenilenir.
+- Ekranın kendi kenar yumuşatması (`aa`) yalnız düşük kalitede açıktır, iyi kalitede bu işi `post` yapar. Maç içinde kalite 2'ye düşerse `post` açık kalır, oyun yeniden açılınca kapanır.
+
+- Harita büyüyünce (sürüm 24) çizim yükü artmasın diye: arazi nokta sayısı (`GW`, `GH`) ve yol dokusunun boyu (`SP`) aynı kaldı, aralık açıldı. Ağaç sıklığı korundu, bütün harita görünürken (`treeSh` -1) ağaçların %56'sı çizilir. Ağaç kümeleri 6 x 9, çalı ve kaya 4 x 6.
+
 ## Bilinen sınırlar
 
 - 3B sürümün iPhone 11 üzerindeki akıcılığı henüz gerçek telefonda ölçülmedi.
+- Sürüm 22'nin ısınmaya etkisi gerçek cihazda ölçülmedi, yalnız yapılan çizim işi sayıldı.
 - Çok oyunculu mod yok, rakipler bilgisayar.
 - Denge yalnızca bilgisayarın kendisiyle oynadığı maçlarla ayarlandı.
 - Sesler ölçülerek denendi (düzey, patlama, aynı anda çalan ses sayısı), gerçek iPad'de kulakla denenmedi.
