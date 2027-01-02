@@ -157,14 +157,14 @@ html,body{height:var(--vh,100%)}
 </style>
 <div id="veil"><div id="card" role="dialog" aria-label="Menü"></div></div>
 <script src="three.min.js"></script>
-<script src="haritalar.js?v=23"></script>
-<script src="grafik.js?v=23"></script>
-<script src="ses.js?v=23"></script>
+<script src="haritalar.js?v=24"></script>
+<script src="grafik.js?v=24"></script>
+<script src="ses.js?v=24"></script>
 <script>
 {
-const VER=23;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
+const VER=24;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
 let offline='';
-const $=i=>document.getElementById(i),W=1680,H=2584,NO=9,/* NO: tarafsız */CX=W/2,CY=H/2,MK=1.5,/* MK: harita verileri 1120 x 1720 için yazıldı, bu kadar büyütülür */GX_=a=>CX+(a-560)*MK,GY_=b=>CY+(b-860)*MK,TAU=Math.PI*2;
+const $=i=>document.getElementById(i),W=2016,H=3096,NO=9,/* NO: tarafsız */CX=W/2,CY=H/2,MK=1.8,/* MK: harita verileri 1120 x 1720 için yazıldı, bu kadar büyütülür */GX_=a=>CX+(a-560)*MK,GY_=b=>CY+(b-860)*MK,TAU=Math.PI*2;
 const AGES=['Antik Çağ','Orta Çağ','Barut Çağı','Sanayi Çağı','Modern Çağ'];
 const TO=['','Orta Çağ’a','Barut Çağı’na','Sanayi Çağı’na','Modern Çağ’a'];
 const NAMES=[['Mızraklı','Okçu','Atlı','Mancınık','İkmal'],['Teberci','Arbaletçi','Şövalye','Mancınık','İkmal'],['Süngücü','Tüfekçi','Süvari','Top','İkmal'],['Piyade','Makineli','Zırhlı araç','Obüs','İkmal'],['Komando','Roketçi','Tank','Roketatar','İkmal']];
@@ -230,7 +230,7 @@ MAPS.forEach((m,no)=>{m.br=[];m.su=!!(m.half||m.kara);if(m.su){const K=m.kara,mi
   const S0=K?m.sites:[...m.half,...m.half.map(mir),...m.mid];if(!K)m.sites=S0.map(([x,y],i)=>[x,y,i?POOL[1+(i*5+no*7)%(POOL.length-1)]:POOL[0]]);
   /* yollar: araya başka şehir girmeyen komşular */
   m.roads=[];const n=S0.length;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const A=S0[i],B=S0[j],x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,r=Math.hypot(A[0]-B[0],A[1]-B[1])/2;if(S0.some((q,k)=>k!=i&&k!=j&&Math.hypot(q[0]-x,q[1]-y)<r-1))continue;
-   const sp=m.span&&m.span.some(q=>q.includes(i)&&q.includes(j));let bad=false;/* gerçek haritada dar sulardan yol geçer, köprüsü kendiliğinden kurulur */if(K&&!sp){let w=0;for(let t=0;t<=1;t+=.02){const q=roadAt(m,i,j,t);if(wetIn(m,...q)>-2&&Math.min(D0(q,A),D0(q,B))>38)w+=r*.04}bad=w>75}else if(!sp&&m.lakes)for(let t=0;t<=1;t+=.04){const q=roadAt(m,i,j,t);if(wetIn(m,...q)>-12)bad=true}if(!bad)m.roads.push([i,j])}if(K)for(const q of m.span)if(!m.roads.some(a=>a.includes(q[0])&&a.includes(q[1])))m.roads.push(q);
+   const sp=m.span&&m.span.some(q=>q.includes(i)&&q.includes(j));let bad=false;/* gerçek haritada dar sulardan yol geçer, köprüsü kendiliğinden kurulur */if(K&&!sp){let w=0;for(let t=0;t<=1;t+=.02){const q=roadAt(m,i,j,t);if(wetIn(m,...q)>-2&&Math.min(D0(q,A),D0(q,B))>22.3*MK)w+=r*.04}bad=w>50*MK||!!m.yok&&m.yok.some(q=>q.includes(i)&&q.includes(j))}else if(!sp&&m.lakes)for(let t=0;t<=1;t+=.04){const q=roadAt(m,i,j,t);if(wetIn(m,...q)>-12)bad=true}if(!bad)m.roads.push([i,j])}if(K)for(const q of m.span)if(!m.roads.some(a=>a.includes(q[0])&&a.includes(q[1])))m.roads.push(q);
   /* başkentler: birbirinden en uzak şehirler */
   const D=(i,j)=>Math.hypot(S0[i][0]-S0[j][0],S0[i][1]-S0[j][1]),low=L=>{let v=1e9;for(let a=0;a<L.length;a++)for(let b=0;b<a;b++)v=Math.min(v,D(L[a],L[b]));return v},can=[...S0.keys()].filter(i=>i&&(!m.isle||i<n-1));
   m.caps=[1,2,3,4,5,6,7].map(k=>{if(K)return m.home.slice(1,k+1);const L=[0];while(L.length<=k)L.push(can.filter(i=>!L.includes(i)).sort((a,b)=>Math.min(...L.map(q=>D(q,b)))-Math.min(...L.map(q=>D(q,a))))[0]);
@@ -395,7 +395,7 @@ const dry=(x,y)=>{let n=0;for(let i=-4;i<5;i++)if(terr(x+i*17,y)<4)n++;return n}
 function towns_(cs){const left=S.c.filter(c=>!cs.includes(c.id)),N=Math.min(5,left.length/cs.length*.7|0),AD=o=>ULKE[S.ul[o]].c;cs.forEach((i,o)=>S.c[i].name=AD(o)[0]);
  for(let k=1;k<=N;k++)cs.forEach((i,o)=>{const a=S.c[i],c=left.sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y)).shift();if(c)c.name=AD(o)[k]});const own=S.ul.flatMap(u=>ULKE[u].c),T=TARAFSIZ.filter(a=>!own.includes(a));left.sort((a,b)=>a.id-b.id).forEach((c,i)=>{if(T[i])c.name=T[i]})}
 function fresh(lv,mp=mapNo,n=rivalN){mapNo=mp;setMap(mp);const ul=picks.slice(0,n+1),cs=starts(MAPS[mp],ul),P=[...cs.keys()];
- S={ver:8,map:mp,ul,rk:tints(ul),gov:1,rep:0,tm:P.map(i=>i),pc:{},op:P.map(o=>P.map(a=>o==a?0:(Math.random()*30-(a?12:[4,12,22][lv]))|0)),off:null,jt:{},gw:{},ch:P.map(()=>Math.random()*4|0),v:[],d:[],b:[],a:[],m:[],z:[],level:lv,time:0,n:1,over:null,choose:false,u:[],p:P.map(()=>({f:240,g:180,age:0,at:0,perks:[],ask:0,ta:0})),ai:P.map(i=>({rest:[75,40,20][lv]+i*8})),
+ S={ver:9,map:mp,ul,rk:tints(ul),gov:1,rep:0,tm:P.map(i=>i),pc:{},op:P.map(o=>P.map(a=>o==a?0:(Math.random()*30-(a?12:[4,12,22][lv]))|0)),off:null,jt:{},gw:{},ch:P.map(()=>Math.random()*4|0),v:[],d:[],b:[],a:[],m:[],z:[],level:lv,time:0,n:1,over:null,choose:false,u:[],p:P.map(()=>({f:240,g:180,age:0,at:0,perks:[],ask:0,ta:0})),ai:P.map(i=>({rest:[75,40,20][lv]+i*8})),
  c:SITES.map(([x,y,name],i)=>{const o=cs.indexOf(i);return{id:i,x,y,name,o:o<0?NO:o,cap:o>=0,home:o,farm:0,market:0,wall:0,q:[],qt:0,hit:-9,hp:1,cd:0}})};
  for(const o of P){const c=S.c[cs[o]],q=c.y>CY?-1:1,y=[58,-58,46,-46].map(d=>c.y+q*d).sort((a,b)=>dry(c.x,b)-dry(c.x,a))[0];for(let i=0;i<9;i++){let X=c.x-68+i*17;for(let k=0;k<8&&terr(X,y)==4;k++)X+=(c.x-X)*.3;spawn(o,[0,0,0,0,1,1,1,2,3][i],X,y)}}
  if(!M.kara)towns_(cs);ulkeler();
@@ -404,11 +404,13 @@ function fresh(lv,mp=mapNo,n=rivalN){mapNo=mp;setMap(mp);const ul=picks.slice(0,
 function migrate(q){const v4=q.ver==4,v3=q.ver==3,K=W/(v4?880:v3?640:480),L=H/(v4?1360:v3?1000:760),old=q.c.map(c=>v4?{...c}:{...c,o:c.o==2?NO:c.o,home:c.cap?(c.name=='Karasur'?1:0):-1});
  q.c=MAPS[q.map].sites.map(([x,y,name],i)=>({farm:0,market:0,wall:0,q:[],qt:0,hit:-9,hp:1,cd:0,o:NO,cap:false,home:-1,...old.find(c=>c.name==name),id:i,x,y,name}));
  for(const u of q.u){u.x*=K;u.y*=L;u.tx*=K;u.ty*=L;delete u.ax}for(const d of q.d||[]){d.x*=K;d.y*=L}q.d=(q.d||[]).filter(d=>!q.c.some(c=>Math.hypot(c.x-d.x,c.y-d.y)<50));q.v=[];q.b=[];q.m=[];q.a=v4?(q.a||[]).filter(a=>q.d.some(d=>d.id==a.h)):[];for(const a of q.a){a.st=0;a.w=3}
- const P=q.p.map((p,i)=>i);q.tm=P;q.pc={};q.op=P.map(()=>P.map(()=>0));q.off=null;q.p.forEach((p,i)=>{if(i)q.pc[i]=p.tr||q.truce||0;p.ask=0;p.ta=0});for(const m of q.ai)m.goal=m.def=null;q.ver=8}
-/* eski maçı büyüyen haritaya taşır (ver 7: 1,25 kat, ver 5 ve 6: 1 kat harita): şehre yakın duranlar şehriyle birlikte kayar */
-function grow(q){const old=q.c.map(c=>[c.x,c.y]),to=(x,y)=>{let k=-1,m=120;old.forEach((c,i)=>{const d=Math.hypot(c[0]-x,c[1]-y);if(d<m){m=d;k=i}});const s=k<0?null:MAPS[q.map].sites[q.c[k].id];return s?[s[0]+x-old[k][0],s[1]+y-old[k][1]]:q.ver==7?[CX+(x-700)*1.2,CY+(y-1076)*1.2]:[GX_(x),GY_(y)]};
- for(const u of q.u){[u.x,u.y]=to(u.x,u.y);[u.tx,u.ty]=to(u.tx,u.ty);if(u.gx!=null)[u.gx,u.gy]=to(u.gx,u.gy);u.nt=0;delete u.ax}for(const l of[q.d,q.z])for(const d of l||[])[d.x,d.y]=to(d.x,d.y);
- for(const c of q.c)[c.x,c.y]=MAPS[q.map].sites[c.id];q.v=[];q.b=[];q.m=[];for(const a of q.a||[]){a.st=0;a.w=3}q.ver=8}
+ const P=q.p.map((p,i)=>i);q.tm=P;q.pc={};q.op=P.map(()=>P.map(()=>0));q.off=null;q.p.forEach((p,i)=>{if(i)q.pc[i]=p.tr||q.truce||0;p.ask=0;p.ta=0});for(const m of q.ai)m.goal=m.def=null;q.ver=9}
+/* eski maçı büyüyen haritaya taşır (ver 8: 1,5 kat, ver 7: 1,25 kat, ver 5 ve 6: 1 kat harita): şehre yakın duranlar şehriyle birlikte kayar, açıktakiler haritayla birlikte açılır. Binalar hep şehriyle gider, yoksa sınırın dışında kalır */
+function grow(q){const old=q.c.map(c=>[c.x,c.y]),[OX,OY,OK]={7:[700,1076,1.25],8:[840,1292,1.5]}[q.ver]||[560,860,1],to=(x,y,m=120)=>{let k=-1;old.forEach((c,i)=>{const d=Math.hypot(c[0]-x,c[1]-y);if(d<m){m=d;k=i}});const s=k<0?null:MAPS[q.map].sites[q.c[k].id];return s?[s[0]+x-old[k][0],s[1]+y-old[k][1]]:[CX+(x-OX)*MK/OK,CY+(y-OY)*MK/OK]};
+ for(const u of q.u){[u.x,u.y]=to(u.x,u.y);[u.tx,u.ty]=to(u.tx,u.ty);if(u.gx!=null)[u.gx,u.gy]=to(u.gx,u.gy);u.nt=0;delete u.ax}for(const l of[q.d,q.z])for(const d of l||[])[d.x,d.y]=to(d.x,d.y,260);
+ for(const c of q.c)[c.x,c.y]=MAPS[q.map].sites[c.id];q.v=[];q.b=[];q.m=[];for(const a of q.a||[]){a.st=0;a.w=3}q.ver=9}
+/* taşınan maçta suya düşen birlik ve bina en yakın şehrine doğru karaya çekilir (setMap'ten sonra) */
+function ashore(){for(const u of[...S.u,...S.d]){if(terr(u.x,u.y)<4)continue;const c=S.c.slice().sort((a,b)=>hyp(a.x-u.x,a.y-u.y)-hyp(b.x-u.x,b.y-u.y))[0];for(let i=0;i<60&&terr(u.x,u.y)==4;i++){u.x+=(c.x-u.x)*.05;u.y+=(c.y-u.y)*.05}}}
 /* ordu düzen içinde yürür: önde yayalar, yanda atlılar, arkada okçu, kuşatma ve ikmal. Hepsi en yavaşın hızına uyar */
 const RANK=[0,2,1,3,4];
 function order(us,x,y){if(!us.length)return;const n=us.length;let cx=0,cy=0,v=99;for(const u of us){cx+=u.x/n;cy+=u.y/n;v=Math.min(v,T[u.t].v)}v=Math.max(v,37);
@@ -659,7 +661,7 @@ function setMap(n){M=MAPS[n]||MAPS[0];coast=M.kara?coastK:coast0;SITES=M.sites;R
  const put=(a,b,k,z)=>{if(SITES.some(q=>Math.hypot(q[0]-a,q[1]-b)<(k==2?94:54))||M.su&&(wet(a,b)>(k==2?-26:-12)||k==2&&M.roads.some(([i,j])=>segD(a,b,SITES[i],SITES[j])<34))||(M.river&&Math.abs(b-riverY(a))<30))return;scenery.push([a,b,k,z]);if(!M.kara)scenery.push([W-a,H-b,k,z])};
  if(M.belt)for(let a=GX_(250);a<GX_(478);a+=19)for(let b=GY_(776);b<GY_(944);b+=20)put(a+rnd()*7,b+rnd()*7,2,1+rnd()*.35);
  if(M.ridge)for(const r of M.ridge)for(let i=1;i<r.length;i++){const A=r[i-1],B=r[i],n=Math.hypot(B[0]-A[0],B[1]-A[1])/17;for(let k=0;k<=n;k++)for(const e of[-20,0,20])put(A[0]+(B[0]-A[0])*k/n+rnd()*8,A[1]+(B[1]-A[1])*k/n+e+rnd()*8,2,1+rnd()*.4)}
- const w0=M.wood??.35;while(scenery.length<(M.belt?1400:M.pal==1?640:1220)&&tries++<32000){const a=30+rnd()*(W-60),b=40+rnd()*(M.kara?H-80:CY-40),k=Math.sin(a/47+n)+Math.cos(b/61+a/90);
+ const w0=M.wood??.35;while(scenery.length<(M.belt?2000:M.pal==1?920:1750)&&tries++<46000){const a=30+rnd()*(W-60),b=40+rnd()*(M.kara?H-80:CY-40),k=Math.sin(a/47+n)+Math.cos(b/61+a/90);
   const E=M.kara?5.9:3.2;if(Math.pow(Math.abs(a-CX)/(489*MK),E)+Math.pow(Math.abs(b-CY)/(797*MK),E)>.86)continue;if(k>w0)put(a,b,k>1.35&&!M.isle&&!M.kara?2:1,.8+rnd()*.5);else if(rnd()<.12)put(a,b,0,1)}
  land.fill(0);for(const q of scenery)if(q[2]){const r=q[2]==2?17:14,X=q[0],Y=q[1]-6;for(let j=Math.max(0,Y-r>>3);j<=Math.min(LH-1,Y+r>>3);j++)for(let i=Math.max(0,X-r>>3);i<=Math.min(LW-1,X+r>>3);i++)if(Math.hypot(X-i*8-4,Y-j*8-4)<r)land[j*LW+i]=Math.max(land[j*LW+i],q[2])}
  for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const a=i*8+4,b=j*8+4;let v=land[j*LW+i];
@@ -1016,7 +1018,7 @@ let last=0,acc=0,ui=0,sv=0,ar_=0;
 function loop(t){if(t-last<10.5)return void requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(running){acc+=dt*speed;/* hesap uzarsa oyun donmasın diye biraz yavaşlar */const t0=performance.now();while(acc>1/30&&running){step(1/30);acc-=1/30;if(performance.now()-t0>14){acc=Math.min(acc,1/30);break}}al=Math.min(1,acc*30);ui+=dt;sv+=dt;ar_+=dt;if(ar_>.3){ar_=0;armies()}if(ui>.2){ui=0;panel()}if(sv>5){sv=0;store()}}
  if(sayT>0&&(sayT-=dt)<=0)$('say').style.opacity=0;idle_=running||dirty||G&&G.busy?0:idle_+dt;if(idle_<1)draw();if(SES&&S){sesO.S=S;sesO.fx=fx;sesO.w=vw;sesO.h=vh;sesO.zoom=G?G.zoom:1;sesO.run=running;SES.frame(sesO,dt)}requestAnimationFrame(loop)}
 function boot(d){let q=d&&d.S;if(!q)try{q=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(q&&q.c&&q.u){S=Object.assign({map:0,v:[],a:[],m:[],z:[]},q);delete S.lw;if(!(S.ver>=5))migrate(S);else if(S.ver<8)grow(S);ulkeler();ties();mapNo=S.map;setMap(mapNo);ties();level=S.level;rivalN=Math.max(1,S.p.length-1);sel=(S.c.find(c=>c.o==0)||S.c[0]).id}else fresh(1);
+ if(q&&q.c&&q.u){S=Object.assign({map:0,v:[],a:[],m:[],z:[]},q);delete S.lw;if(!(S.ver>=5))migrate(S);else if(S.ver<9)grow(S);const old=q.ver!=S.ver;ulkeler();ties();mapNo=S.map;setMap(mapNo);if(old)ashore();ties();level=S.level;rivalN=Math.max(1,S.p.length-1);sel=(S.c.find(c=>c.o==0)||S.c[0]).id}else fresh(1);
  ro.observe($('stage'));armies();panel();$('say').style.opacity=0;menu();requestAnimationFrame(loop);document.fonts?.ready.then(()=>dirty=true)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data);
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(q=>{reg=q;const e=$('upd');if(e)e.hidden=false;check()}).catch(()=>{});/* yeni sürüm telefona indi: menüdeysek hemen geç */

@@ -4,7 +4,7 @@
    Bölümler: gürültü, geometri kalemi, arazi, deniz, ağaçlar, şehirler, askerler, parçacıklar, kamera. */
 window.Grafik=function(canvas,K){
 'use strict';
-const T=THREE,W=1680,H=2584,NO=9,CX=W/2,CY=H/2,MK=1.5,/* MK: harita kaç kat büyüdü, index.html ile aynı */TAU=Math.PI*2,mix=(a,b,k)=>a+(b-a)*k,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
+const T=THREE,W=2016,H=3096,NO=9,CX=W/2,CY=H/2,MK=1.8,/* MK: harita kaç kat büyüdü, index.html ile aynı */TAU=Math.PI*2,mix=(a,b,k)=>a+(b-a)*k,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
 /* kenar yumuşatmayı son işlem katmanı (post) zaten yapıyor. Ekranın kendi yumuşatması yalnız post'un kapalı olduğu düşük kalitede açılır, yoksa aynı iş iki kez yapılır ve cihaz ısınır */
 const Vk='cag-kalite-12',q0=(()=>{try{return Math.min(3,+localStorage.getItem(Vk)||0)}catch{return 0}})(),aa=q0>1;
 const R=new T.WebGLRenderer({canvas,antialias:aa,alpha:true,powerPreference:'high-performance'});
@@ -73,13 +73,13 @@ function Pen(){
  };return o}
 
 /* ---------- arazi ---------- */
-const E0=-80,GS=3.8333,GW=481,GH=721,CXN=6,CYN=9;/* -80..1760 x -80..2680, 54 parça. Parça kenarı 80 kare: uzaktan iki karede bir çizilir */
+const E0=-80,GS=4.5334,GW=481,GH=721,CXN=6,CYN=9;/* -80..2096 x -80..3184, 54 parça. Harita büyürken nokta sayısı aynı kalır, aralık (GS) açılır: telefon fazladan yorulmasın. Parça kenarı 80 kare: uzaktan iki karede bir çizilir */
 const HG=new Float32Array(GW*GH);let ctx=null,terrain=null;
 const hAt=(a,b)=>{let u=cl((a-E0)/GS,0,GW-1.001),v=cl((b-E0)/GS,0,GH-1.001);const i=u|0,j=v|0,n=j*GW+i;u-=i;v-=j;return mix(mix(HG[n],HG[n+1],u),mix(HG[n+GW],HG[n+GW+1],u),v)};
 let decks=[];/* köprüler: üstünden geçen birlik tabliyede yürür. Denizde köprü yoktur, birlik gemiyle geçer */
 const gY=(a,b)=>{let y=Math.max(-1.2,hAt(a,b));for(const d of decks){const p=a-d.x,q=b-d.y,u=p*d.s+q*d.c,v=p*d.c-q*d.s;if(u>-d.l&&u<d.l&&v>-d.w&&v<d.w)y=Math.max(y,3.2+d.h*Math.sin((u/d.l+1)*Math.PI/2))}return y};
 const hTex=new T.DataTexture(new Uint8Array(GW*GH*4),GW,GH,T.RGBAFormat);hTex.magFilter=hTex.minFilter=T.LinearFilter;
-const spl=document.createElement('canvas');const SP=1.25;spl.width=W*SP;spl.height=H*SP;const splTex=new T.CanvasTexture(spl);splTex.flipY=false;splTex.anisotropy=8;
+const spl=document.createElement('canvas');const SP=25/24;spl.width=Math.round(W*SP);spl.height=Math.round(H*SP);const splTex=new T.CanvasTexture(spl);splTex.flipY=false;splTex.anisotropy=8;
 const TW=W/4,TH=H/4,ashD=new Uint8Array(TW*TH*4),ashTex=new T.DataTexture(ashD,TW,TH,T.RGBAFormat);ashTex.magFilter=ashTex.minFilter=T.LinearFilter;
 const terTx=[0,1].map(()=>{const t=new T.DataTexture(new Uint8Array(TW*TH*4),TW,TH,T.RGBAFormat);t.magFilter=t.minFilter=T.LinearFilter;return t});
 const uTeam={value:['#d8321f','#2448d8','#e6e8de','#9a3fd0','#f0a818','#62d02e','#e8559a','#12a8bc'].map(c=>new T.Color(c))},uDye={value:['#c22a1c','#2650c4','#dcddd4','#8638b0','#dc9a1c','#4a9c28','#d24f8b','#10919f'].map(c=>new T.Color(c))};
@@ -244,11 +244,11 @@ function plant(){const{scenery,SITES}=ctx,L=[[],[],[],[],[]],c=spl.getContext('2
  for(const[a,b,k,z]of scenery){if(k==1){const f=vn(a/70,b/70,0,5)>.52?2:0;for(let i=0;i<6;i++){const r=11*Math.sqrt(rnd()),t=rnd()*TAU,x=a+r*Math.cos(t),y=b+r*Math.sin(t);if(free(x,y,16))add(rnd()<.8?f:1,x,y,z*.92)}for(let i=0;i<2;i++){const x=a+(rnd()-.5)*34,y=b+(rnd()-.5)*34;if(free(x,y,12))add(3,x,y,.9)}}
   else if(k==2){for(let i=0;i<4;i++){const t=rnd()*TAU,r=13+rnd()*11,x=a+r*Math.cos(t),y=b+r*Math.sin(t);if(free(x,y,12.5))add(rnd()<.7?2:4,x,y,.8)}}
   else{if(free(a,b,10))add(rnd()<.5?1:3,a,b,.9);const x=a+rnd()*30-15,y=b+rnd()*30-15;if(free(x,y,10))add(rnd()<.6?3:4,x,y,.8)}}
- if(ctx.M.pal!=1)for(let i=0;i<780;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40);if(free(x,y,10))add([0,1,3,3,4][rnd()*5|0],x,y,.75)}
- const gr=[];for(let i=0;i<31000&&gr.length<14000;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40);if(free(x,y,12)&&vn(x/33,y/33,0,8)>.42)gr.push([x,y,.6+rnd()*.7,rnd()*TAU])}
- const pal=ctx.M.pal||0,TG=[0,1,2,3,4];if(pal==1){TG[0]=TG[1]=TG[2]=5;gr.length=gr.length*.12|0;for(let i=0;i<20000&&L[0].length<880;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40),w=ctx.wet(x,y);if(w>-75&&w<-10&&free(x,y,9)&&rnd()<ss(-75,-10,w))add(0,x,y,.95)}}else if(pal==2){TG[0]=TG[1]=2;gr.length=gr.length*.1|0}L.push(gr);
+ if(ctx.M.pal!=1)for(let i=0;i<1120;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40);if(free(x,y,10))add([0,1,3,3,4][rnd()*5|0],x,y,.75)}
+ const gr=[];for(let i=0;i<44600&&gr.length<20000;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40);if(free(x,y,12)&&vn(x/33,y/33,0,8)>.42)gr.push([x,y,.6+rnd()*.7,rnd()*TAU])}
+ const pal=ctx.M.pal||0,TG=[0,1,2,3,4];if(pal==1){TG[0]=TG[1]=TG[2]=5;gr.length=gr.length*.12|0;for(let i=0;i<28800&&L[0].length<1260;i++){const x=20+rnd()*(W-40),y=20+rnd()*(H-40),w=ctx.wet(x,y);if(w>-75&&w<-10&&free(x,y,9)&&rnd()<ss(-75,-10,w))add(0,x,y,.95)}}else if(pal==2){TG[0]=TG[1]=2;gr.length=gr.length*.1|0}L.push(gr);
  for(const m of trees){scene.remove(m);m.dispose()}const M=new T.Matrix4(),Q=new T.Quaternion(),U=new T.Vector3(0,1,0),V=new T.Vector3(),Sc=new T.Vector3(),col=new T.Color();
- trees=[];grass=[];treeSh=null;L.forEach((all,k)=>{const Z=Array.from({length:40},()=>[]);for(const t of all)Z[Math.min(4,t[0]/W*5|0)+5*Math.min(7,t[1]/H*8|0)].push(t);for(const l of Z){if(!l.length)continue;for(let i=l.length-1;i>0;i--){const j=rnd()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}const m=new T.InstancedMesh(k<5?treeG[TG[k]]:grassG,nMat,l.length);l.forEach(([a,b,s,r],i)=>{M.compose(V.set(a,hAt(a,b)-.2,b),Q.setFromAxisAngle(U,r),Sc.set(s,s*(.9+rnd()*.25),s));m.setMatrixAt(i,M);const v=.8+rnd()*.45;m.setColorAt(i,(pal==2||ctx.M.iklim&&b<mix(uKl.value.y,uKl.value.x,.45))&&k<4?col.setRGB(v*1.5,v*1.75,v*2.3):col.setRGB(v*(.95+rnd()*.25),v*1.0,v*.9))});m.castShadow=k<5;m.receiveShadow=true;m.computeBoundingSphere();m.userData={n:l.length,hi:m.geometry,lo:k<5?treeL[TG[k]]:null};scene.add(m);trees.push(m);if(k==5)grass.push(m)}})}
+ trees=[];grass=[];treeSh=null;L.forEach((all,k)=>{/* çalı ve kaya az parçadır, daha büyük kümelerde çizilir */const zx=k==3||k==4?4:6,zy=k==3||k==4?6:9,Z=Array.from({length:zx*zy},()=>[]);for(const t of all)Z[Math.min(zx-1,t[0]/W*zx|0)+zx*Math.min(zy-1,t[1]/H*zy|0)].push(t);for(const l of Z){if(!l.length)continue;for(let i=l.length-1;i>0;i--){const j=rnd()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}const m=new T.InstancedMesh(k<5?treeG[TG[k]]:grassG,nMat,l.length);l.forEach(([a,b,s,r],i)=>{M.compose(V.set(a,hAt(a,b)-.2,b),Q.setFromAxisAngle(U,r),Sc.set(s,s*(.9+rnd()*.25),s));m.setMatrixAt(i,M);const v=.8+rnd()*.45;m.setColorAt(i,(pal==2||ctx.M.iklim&&b<mix(uKl.value.y,uKl.value.x,.45))&&k<4?col.setRGB(v*1.5,v*1.75,v*2.3):col.setRGB(v*(.95+rnd()*.25),v*1.0,v*.9))});m.castShadow=k<5;m.receiveShadow=true;m.computeBoundingSphere();m.userData={n:l.length,hi:m.geometry,lo:k<5?treeL[TG[k]]:null};scene.add(m);trees.push(m);if(k==5)grass.push(m)}})}
 
 
 /* ---------- köprüler ---------- */
@@ -790,8 +790,8 @@ const pick=(X,Y)=>{V.set(X/vw*2-1,1-Y/vh*2,.5).unproject(cam).sub(cam.position).
 const project=(a,b,h=0)=>{V.set(a,gY(a,b)+h,b).project(cam);return[(V.x+1)/2*vw,(1-V.y)/2*vh]};
 const scaleAt=(a,b)=>{V.set(a,3,b);return vh/(2*Math.tan(cam.fov*Math.PI/360)*V.distanceTo(cam.position))};
 function light(){const[ux,uz]=fwd(),rx=-uz,rz=ux;/* güneş ekranın sol üstünde */
- const c0=Math.cos(sunA),s0=Math.sin(sunA),lx=-rx*.78+ux*.34,lz=-rz*.78+uz*.34,s=V.set(lx*c0-lz*s0,sunH,lx*s0+lz*c0).normalize();uSun.value.copy(s);const r=Math.min(1000*MK,975/zoom*1.12+18),k=sun.shadow.camera,q=r/1024,sx=Math.round((base[0]+pan[0])/q)*q,sz=Math.round((base[1]+pan[1])/q)*q;sun.target.position.set(sx,0,sz);sun.position.set(sx+s.x*1600,s.y*1600,sz+s.z*1600);
- if(k.right!=r){k.left=k.bottom=-r;k.right=k.top=r;k.near=40;k.far=3350;k.updateProjectionMatrix()}}
+ const c0=Math.cos(sunA),s0=Math.sin(sunA),lx=-rx*.78+ux*.34,lz=-rz*.78+uz*.34,s=V.set(lx*c0-lz*s0,sunH,lx*s0+lz*c0).normalize();uSun.value.copy(s);const r=Math.min(1000*MK,975/zoom*1.12+18),k=sun.shadow.camera,q=r/1024,sx=Math.round((base[0]+pan[0])/q)*q,sz=Math.round((base[1]+pan[1])/q)*q;sun.target.position.set(sx,0,sz);const sd=Math.max(1600,r*1.07);sun.position.set(sx+s.x*sd,s.y*sd,sz+s.z*sd);
+ if(k.right!=r){k.left=k.bottom=-r;k.right=k.top=r;k.near=40;k.far=3350*Math.max(1,r/1500);k.updateProjectionMatrix()}}
 
 /* ---------- son işlem: ışık parlaması, renk, keskinlik. Yavaş telefonda kapanır ---------- */
 const post=(()=>{try{const HF={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false};const A=new RTC(4,4,{...HF,samples:4,resolveDepthBuffer:false}),B=new RTC(4,4,{...HF,depthBuffer:false}),D=new RTC(4,4,{...HF,depthBuffer:false}),cm=new T.OrthographicCamera(-1,1,1,-1,0,1),
@@ -826,7 +826,7 @@ function render(S,dt,o){ctx.S=S;frame++;uZ.value=1.13/Math.sqrt(zoom);AS=mix(2.5
  /* yavaş telefonda çözünürlüğü düşür */
  if(o.running&&dt<.099){qs.push(dt);if(qs.length>=qw){const a=qs.sort((a,b)=>a-b)[qs.length>>1];qs=[];qw=60;if(a>.0235&&q<(aa?3:2)){q++;setQ();try{localStorage.setItem(Vk,q)}catch{}}}}
  if(warm.length&&frame%14==0){const[t,g,l]=warm.shift();kind(t,g,l)}
- for(const m of grass)m.visible=zoom>3.4&&q<2;{const l=zoom<(q>1?3:1.7)?1:0;if(l!=terL){terL=l;for(const m of terrain)m.geometry.setIndex(terI[l])}}{const c=zoom>(q>1?6:3.4)?2:zoom>1.9&&q<3?1:0;if(c!==treeSh){treeSh=c;for(const m of trees)if(m.userData.lo){m.castShadow=c>0;m.geometry=c>1?m.userData.hi:m.userData.lo;m.count=Math.ceil(m.userData.n*(c?1:.8))}}}daylight(S,o);defs(S,gdt,o);
+ for(const m of grass)m.visible=zoom>3.4&&q<2;{const l=zoom<(q>1?3:1.7)?1:0;if(l!=terL){terL=l;for(const m of terrain)m.geometry.setIndex(terI[l])}}{const c=zoom>(q>1?6:3.4)?2:zoom>1.9&&q<3?1:zoom>1.05?0:-1;/* -1: harita bütün görünürken ağaçlar iyice küçüktür, daha azı çizilir */if(c!==treeSh){treeSh=c;for(const m of trees)if(m.userData.lo){m.castShadow=c>0;m.geometry=c>1?m.userData.hi:m.userData.lo;m.count=Math.ceil(m.userData.n*(c>0?1:c?.56:.8))}}}daylight(S,o);defs(S,gdt,o);
  for(const k in kinds)kinds[k].count=0;for(const c of cars)c.count=0;marks.count=0;
  const live=new Set;frus();lods(S);const crowd=cl(1.25-ps.length/[1300,900,600,400][q],.12,1)*mix(.5,1,ss(.7,2.4,zoom));few=crowd;
  const al=o.al??1,ip=(a,b)=>a==null||Math.abs(a-b)>30?b:a+(b-a)*al;for(const u0 of S.u){const u=U1;u.x=ip(u0.px,u0.x);u.y=ip(u0.py,u0.y);u.id=u0.id;u.o=u0.o;u.t=u0.t;u.go=u0.go;u.cd=u0.cd;u.ax=u0.ax;u.ay=u0.ay;live.add(u.id);const g=ctx.age(u.o);let e=st.get(u.id);if(!e||e.o!=u.o||e.S!=S){e={id:u.id,x:u.x,y:u.y,r:u.o?Math.PI:0,w:0,ph:u.id*1.7,o:u.o,S,flip};e.r=u.o?0:Math.PI;st.set(u.id,e)}
