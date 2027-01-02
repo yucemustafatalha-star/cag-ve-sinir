@@ -28,7 +28,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html`, `grafik.js`, `haritalar.js` veya `ses.js` değiştirilir.
-2. Sürüm numarası her yerde birden artırılır (20 yerine 21): `sw.js` içinde `cag-ve-sinir-v20`, `sw.js` ve `index.html` içinde `haritalar.js?v=20`, `grafik.js?v=20` ve `ses.js?v=20`, `index.html` içinde `const VER=20`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası her yerde birden artırılır (21 yerine 22): `sw.js` içinde `cag-ve-sinir-v21`, `sw.js` ve `index.html` içinde `haritalar.js?v=21`, `grafik.js?v=21` ve `ses.js?v=21`, `index.html` içinde `const VER=21`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -140,9 +140,18 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `few`: kalabalık savaşta ve uzaktan bakınca efekt parçası azalır. Ekran dışındaki atışların efekti çizilmez.
 - `loop`: bir karede hesap 14 ms'yi geçerse oyun donmak yerine biraz yavaşlar.
 
+## Isınma (sürüm 22)
+
+- `loop`: 120 Hz ekranda kareler birer atlanır, saniyede 60 kare çizilir. 60 ve 90 Hz ekranlar etkilenmez.
+- Oyun dururken (menü, duraklatma, diplomasi, çağ seçimi) görüntü bir saniye sonra donar. Dururken haritayı değiştiren yeni bir iş eklenirse `dirty=true` ya da `idle_=0` yapmalı, yoksa ekranda görünmez. `G.busy`: modeller hazırlanıyor ya da kamera uçuyor, donma bekler.
+- `draw3`: kamera dururken yazılar ve bayraklar iki karede bir çizilir. `G.eye` kamera kıpırdadıkça artar.
+- Uzaktan bakınca ve hava aracı yokken gölgeler iki yerine altı karede bir yenilenir.
+- Ekranın kendi kenar yumuşatması (`aa`) yalnız düşük kalitede açıktır, iyi kalitede bu işi `post` yapar. Maç içinde kalite 2'ye düşerse `post` açık kalır, oyun yeniden açılınca kapanır.
+
 ## Bilinen sınırlar
 
 - 3B sürümün iPhone 11 üzerindeki akıcılığı henüz gerçek telefonda ölçülmedi.
+- Sürüm 22'nin ısınmaya etkisi gerçek cihazda ölçülmedi, yalnız yapılan çizim işi sayıldı.
 - Çok oyunculu mod yok, rakipler bilgisayar.
 - Denge yalnızca bilgisayarın kendisiyle oynadığı maçlarla ayarlandı.
 - Sesler ölçülerek denendi (düzey, patlama, aynı anda çalan ses sayısı), gerçek iPad'de kulakla denenmedi.

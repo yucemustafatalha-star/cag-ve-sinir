@@ -157,12 +157,12 @@ html,body{height:var(--vh,100%)}
 </style>
 <div id="veil"><div id="card" role="dialog" aria-label="Menü"></div></div>
 <script src="three.min.js"></script>
-<script src="haritalar.js?v=21"></script>
-<script src="grafik.js?v=21"></script>
-<script src="ses.js?v=21"></script>
+<script src="haritalar.js?v=22"></script>
+<script src="grafik.js?v=22"></script>
+<script src="ses.js?v=22"></script>
 <script>
 {
-const VER=21;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
+const VER=22;/* sürüm: sw.js içindeki numara ve aşağıdaki grafik.js?v= ile aynı olmalı */
 let offline='';
 const $=i=>document.getElementById(i),W=1680,H=2584,NO=9,/* NO: tarafsız */CX=W/2,CY=H/2,MK=1.5,/* MK: harita verileri 1120 x 1720 için yazıldı, bu kadar büyütülür */GX_=a=>CX+(a-560)*MK,GY_=b=>CY+(b-860)*MK,TAU=Math.PI*2;
 const AGES=['Antik Çağ','Orta Çağ','Barut Çağı','Sanayi Çağı','Modern Çağ'];
@@ -247,7 +247,7 @@ const hyp=(a,b)=>Math.sqrt(a*a+b*b);/* Math.hypot telefonda yavaş */
 const terr=(a,b)=>land[Math.max(0,Math.min(LH-1,b>>3))*LW+Math.max(0,Math.min(LW-1,a>>3))];
 const PACE=[1,.85,.5,.35,.5];
 let G=null;/* üç boyutlu görüntü, açılamazsa null kalır */
-let rivalN=2,S,sel=0,selD=null,selA=new Set,tab='asker',roxOn=false,AR=[],RR=[],news_=[],hits=[],mode=null,hover=null,speed=1,running=false,level=1,fx=[],drag=null,dirty=true,sayT=0;
+let rivalN=2,S,sel=0,selD=null,selA=new Set,tab='asker',roxOn=false,AR=[],RR=[],news_=[],hits=[],mode=null,hover=null,speed=1,running=false,level=1,fx=[],drag=null,dirty=true,sayT=0,idle_=0,eye=-1,odd=false;
 
 /* ---------- simulation ---------- */
 const has=(o,p)=>o<NO&&S.p[o].perks.includes(p);
@@ -779,6 +779,8 @@ const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function draw3(){
  if(!S)return;if(dirty){dirty=false;G.refresh(S)}const now=performance.now(),dt=Math.min(.1,(now-lastDraw)/1000);lastDraw=now;
  G.render(S,dt,{running,speed,fx,city:sel,al,sel:drag&&drag.on&&drag.ids.length?new Set(drag.ids):selA.size?selA:null,calm:matchMedia('(prefers-reduced-motion:reduce)').matches});
+ /* kamera dururken yazılar iki karede bir çizilir, göz fark etmez */
+ const e=G.eye;if(running&&e==eye&&dt<.022&&!drag&&!hover&&(odd=!odd))return;eye=e;odd=false;
  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,vw,vh);
  if(G.zoom>4)for(const u of S.u)if(u.hp<.97){const[X,Y]=P(ux(u),uy(u),u.t==2?15:13.5);if(X<-20||X>vw+20||Y<-20||Y>vh+20)continue;const s=G.scaleAt(u.x,u.y);bar(X,Y,Math.max(11,9.5*s),Math.max(2.4,1.2*s),u.hp,u.hp>.4?'#9fd356':'#ff7a4a')}
  overlay();
@@ -872,7 +874,7 @@ function panel(){
   set(h.querySelector('b'),on?'Korumayı bitir':'Koru');set(h.querySelector('small'),mode=='guard'?'şehir seç':on?S.c[ap.gd].name:'şehir seç');h.classList.toggle('on',mode=='guard');h.classList.toggle('task',on);h.classList.toggle('no',!n);nx.classList.toggle('no',airs(0).length<2);set(nx.querySelector('small'),airs(0).length+' hava alanı')}else if(mode=='air2'||mode=='guard')mode=null;
  set($('gov').querySelector('b'),S.gov!==0?'Halk kuruyor':'Sen kuruyorsun');set($('gov').querySelector('small'),S.gov!==0?'otomatik':'elle');$('gov').classList.toggle('on',S.gov!==0);for(const k of['tower','gun','fort','air']){const e=$('d_'+k),q=dcost(0,k);set(e.querySelector('b'),k=='tower'?'Kule':DN(k,p.age));set(e.querySelector('small'),mode==k?'yer seç':k=='air'&&p.age<3?'Sanayi Çağı':price(q));e.classList.toggle('no',mode!=k&&!!canDef(0,k));e.classList.toggle('on',mode==k)}
  for(let t=0;t<NT;t++){const b=$('t'+t),k=cost(0,t);set(b.querySelector('b'),NAMES[p.age][t]);set(b.querySelector('small'),price2(k));b.classList.toggle('no',!pay(0,k,1)||pop(0)>=popCap(0));b.querySelector('u').style.width=c.q[0]==t?c.qt*100+'%':0;
-  if(pics!=p.age&&!G){const q=b.querySelector('canvas').getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,112,96);q.setTransform(2.8,0,0,2.8,54,62);unit(q,t,p.age,0,1,0)}}if(G&&pics!=p.age)G.icons([0,1,2,3,4].map(t=>$('t'+t).querySelector('canvas')),p.age);pics=p.age;
+  if(pics!=p.age&&!G){const q=b.querySelector('canvas').getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,112,96);q.setTransform(2.8,0,0,2.8,54,62);unit(q,t,p.age,0,1,0)}}if(G&&pics!=p.age)G.icons([0,1,2,3,4].map(t=>$('t'+t).querySelector('canvas')),p.age),idle_=0;pics=p.age;
  for(const b in BN){const e=$(b),k=bcost(c,b);set(e.querySelector('b'),BN[b][0]+' '+c[b]+'/3');set(e.querySelector('small'),c[b]>2?'tamam':price(k));e.classList.toggle('no',c[b]>2||!pay(0,k,1))}
  const a=$('age'),k=AGECOST[p.age],A=(t,u,no,w,on)=>{set(a.querySelector('b'),t);set(a.querySelector('small'),u);a.classList.toggle('no',!!no);a.classList.toggle('on',!!on);a.querySelector('u').style.width=w*100+'%'};a.classList.toggle('boom',p.age>3);
  if(p.age<4)A(p.at?'Çağ geliyor':'Çağ atla',p.at?AGES[p.age+1]:k+'\u00a0/\u00a0'+k,!p.at&&!pay(0,[k,k],1),p.at);
@@ -978,7 +980,7 @@ function play(){inMenu=false;fresher();wake();$('veil').hidden=true;if(S.choose)
 function choose(){inMenu=false;snd('horn');running=false;drag=null;const p=S.p[0];$('veil').hidden=false;$('card').innerHTML=`<h2>${AGES[p.age]}</h2><p>Ülken hangi yola girsin? Bu seçim maç sonuna kadar sürer.</p>`+PERK[p.age-1].map(q=>`<button data-k="${q[0]}">${q[1]}<small>${q[2]}</small></button>`).join('');
  $('card').querySelectorAll('button').forEach(b=>b.onclick=()=>{p.perks.push(b.dataset.k);S.choose=false;dirty=true;play()})}
 const KEY='cag-ve-sinir-1',store=()=>{try{S&&!S.over?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch{}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)$('pause').click();SES?.sleep()}});
+document.addEventListener('visibilitychange',()=>{idle_=0;if(document.hidden){if(running)$('pause').click();SES?.sleep()}});$('gl').addEventListener('webglcontextrestored',()=>idle_=0);
 /* yeni sürüm: açılışta, arka plandan dönünce ve maç sırasında ara ara sw.js'teki numaraya bakar.
    Menüdeyken kendisi yenilenir, maçta düğme çıkar. Maç kayıtlı kalır */
 let reg=null,newV=0,lastCk=-1e9,inMenu=false;
@@ -991,9 +993,11 @@ async function check(hand){if(!reg||!hand&&Date.now()-lastCk<15000)return;lastCk
  catch{if(hand)upMsg('İnternete ulaşılamadı')}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('pageshow',()=>check());addEventListener('online',()=>check());setInterval(()=>{if(!document.hidden)check()},120000);
 $('yeni').onclick=()=>renew(true);
+/* ısınmaya karşı: hızlı ekranda saniyede 60-90 kareden fazlası çizilmez, oyun dururken görüntü bir saniye sonra donar.
+   Dururken görüntüyü değiştiren bir iş dirty=true ya da idle_=0 yapmalı */
 let last=0,acc=0,ui=0,sv=0,ar_=0;
-function loop(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(running){acc+=dt*speed;/* hesap uzarsa oyun donmasın diye biraz yavaşlar */const t0=performance.now();while(acc>1/30&&running){step(1/30);acc-=1/30;if(performance.now()-t0>14){acc=Math.min(acc,1/30);break}}al=Math.min(1,acc*30);ui+=dt;sv+=dt;ar_+=dt;if(ar_>.3){ar_=0;armies()}if(ui>.2){ui=0;panel()}if(sv>5){sv=0;store()}}
- if(sayT>0&&(sayT-=dt)<=0)$('say').style.opacity=0;draw();if(SES&&S){sesO.S=S;sesO.fx=fx;sesO.w=vw;sesO.h=vh;sesO.zoom=G?G.zoom:1;sesO.run=running;SES.frame(sesO,dt)}requestAnimationFrame(loop)}
+function loop(t){if(t-last<10.5)return void requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(running){acc+=dt*speed;/* hesap uzarsa oyun donmasın diye biraz yavaşlar */const t0=performance.now();while(acc>1/30&&running){step(1/30);acc-=1/30;if(performance.now()-t0>14){acc=Math.min(acc,1/30);break}}al=Math.min(1,acc*30);ui+=dt;sv+=dt;ar_+=dt;if(ar_>.3){ar_=0;armies()}if(ui>.2){ui=0;panel()}if(sv>5){sv=0;store()}}
+ if(sayT>0&&(sayT-=dt)<=0)$('say').style.opacity=0;idle_=running||dirty||G&&G.busy?0:idle_+dt;if(idle_<1)draw();if(SES&&S){sesO.S=S;sesO.fx=fx;sesO.w=vw;sesO.h=vh;sesO.zoom=G?G.zoom:1;sesO.run=running;SES.frame(sesO,dt)}requestAnimationFrame(loop)}
 function boot(d){let q=d&&d.S;if(!q)try{q=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(q&&q.c&&q.u){S=Object.assign({map:0,v:[],a:[],m:[],z:[]},q);delete S.lw;if(!(S.ver>=5))migrate(S);else if(S.ver<8)grow(S);ulkeler();ties();mapNo=S.map;setMap(mapNo);ties();level=S.level;rivalN=Math.max(1,S.p.length-1);sel=(S.c.find(c=>c.o==0)||S.c[0]).id}else fresh(1);
  ro.observe($('stage'));armies();panel();$('say').style.opacity=0;menu();requestAnimationFrame(loop);document.fonts?.ready.then(()=>dirty=true)}
