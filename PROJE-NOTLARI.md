@@ -28,7 +28,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 ## Güncelleme nasıl yapılır
 
 1. `index.html`, `grafik.js`, `haritalar.js` veya `ses.js` değiştirilir.
-2. Sürüm numarası her yerde birden artırılır (20 yerine 21): `sw.js` içinde `cag-ve-sinir-v20`, `sw.js` ve `index.html` içinde `haritalar.js?v=20`, `grafik.js?v=20` ve `ses.js?v=20`, `index.html` içinde `const VER=20`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
+2. Sürüm numarası her yerde birden artırılır (22 yerine 23): `sw.js` içinde `cag-ve-sinir-v22`, `sw.js` ve `index.html` içinde `haritalar.js?v=22`, `grafik.js?v=22` ve `ses.js?v=22`, `index.html` içinde `const VER=22`. Biri unutulursa telefon eski sürümde kalır ya da hiç güncellenmez.
 3. Değişen dosyalar ve `sw.js` depoya yüklenir: https://github.com/yucemustafatalha-star/cag-ve-sinir/upload/main
 4. Birkaç dakika sonra oyun internet açıkken açılır ya da arka plandan geri getirilir. Menüdeyken kendiliğinden yenilenir, maçta "Yeni sürüm hazır, yenile" düğmesi çıkar. Menünün altında sürüm numarası ve "Güncellemeyi denetle" düğmesi vardır. İnternet yoksa kayıtlı sürüm açılır.
 5. `three.min.js`, yazı tipleri ve simgeler telefondaki eski kayıttan alınır. Biri değişecekse dosyanın adı da değiştirilir.
@@ -41,6 +41,7 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - **Çağlar:** Antik, Orta, Barut, Sanayi, Modern. Bedeli her iki kaynaktan 260, 560, 1000, 1500.
 - **Askerler:** Beş tür. Yaya atlıyı, atlı okçuyu, okçu yayayı yener. Kuşatma silahı (mancınık, top, obüs, roketatar) şehir duvarını yıkar ama şehre kendisi giremez. İkmal arabası 125 birim çevresindeki orduyu düşman toprağında erimekten korur. Ordu dizilişle ve en yavaş birliğin hızında yürür.
 - **Binalar:** Tarla, Pazar, Sur. Her biri en çok 3. seviye.
+- **Şehir yıkma (sürüm 23):** Bina sekmesindeki “Şehri yık” seçili şehri haritadan bütünüyle siler, önce bir kez sorar. Son şehir yıkılamaz. Binaların bedelinin %30'u ve sıradaki askerlerin parası geri gelir. Başkent yıkılırsa başkentlik en güvenli şehre geçer. Askerler ve savunma binaları kalır. Saldırı altındayken de yıkılabilir. Bilgisayar kendi şehrini yıkmaz.
 - **Harita:** 1680 x 2584 birim, sekiz harita. Sürüm 10'da 1,25 kat, sürüm 12'de 1,5 kat oldu (ilk ölçüye göre), şehirlerin arası açıldı. Harita verileri hâlâ 1120 x 1720'ye göre yazılır, `MK` ile büyütülür (`index.html` ve `grafik.js` içinde aynı olmalı). Yeni beşi: Büyük Göller 17, İç Deniz 17, Nehir Boyu 18, Büyük Çöl 19, Karlı Dağlar 19 şehir. Eskiler: Yeşil Ada 31, İki Kıyı 27, Dağ Geçidi 29. Göl ve deniz ancak deniz yollarından geçilir, ırmaklar köprüden.
 - **Ekran:** Her ordunun bayrağı var (renk ülke, simge tür, sayı asker). Oklar yürüyüş yönünü gösterir. Üstteki şerit her ülkenin ne yaptığını yazar. Sarı düğme sıradaki en gerekli işi tek dokunuşla yapar. Kendi bayrağına dokun, sonra hedefe dokun.
 - **Ordu sınırı:** 26 + şehir x16 (dokuzuncu şehirden sonra sende x12, bilgisayarda x2; sürüm 18’de şehir başına 10 arttı) + çağ x5, seferberlik +25. Dörtten çok rakipte bilgisayar orduları %18, altıdan çok rakipte %30 küçülür.
@@ -75,6 +76,8 @@ Bütün dosyalar aynı klasörde durmalı. `sw.js` içindeki `FILES` listesindek
 - `haritalar.js`: `HARITA` (gerçek haritalar, Natural Earth, kamu malı), `ULKE` (ad, sevdiği renkler, şehirler; sırası değişmez, sona eklenir), `TARAFSIZ`, `BAYRAKLAR` (8 sütunlu tek resim, flag-icons, MIT, `BAYRAK-LISANS.txt`)
 - `ulkeler`, `tints`, `starts`, `pickUlke`: maçın ad ve renkleri, renk dağıtma, başlangıç şehirleri, seçim ekranı. `COL` ve benzeri diziler maça göre yeniden dizilir, 3B tarafı `G.renk`
 - `shoreMap`, `shoreAt`: gerçek haritada kıyıya uzaklık. `m.su`: haritada geçilmez su var. `towns_`: hayali haritada şehir adları. `wide`: harita yan yatsın mı
+- `cty(id)`: şehre numarasıyla ulaşır. Yıkılan şehir `S.c` listesinden çıkar, bu yüzden `S.c[id]` yazılmaz; `c.id` haritadaki `sites` sırasıdır
+- `razeCity`, `canRaze`, `razeGain`, `askRaze`: şehir yıkma. `safest`, `crown`: yeni başkent
 - `DEF`, `place`, `noPlace`: savunma binaları
 - `ROK`, `launch`, `blast`: roketler ve atom bombası
 - `buyPlane`, `sortie`, `fly`, `flak`, `aiAir`: hava alanı ve uçaklar. `guard`: koruma görevi (`d.gd`), `watch`: nöbetçilere hedef dağıtır, `eight`: sekiz çizgisi, `avail`: görev alabilecek uçaklar
@@ -140,9 +143,18 @@ Yarım kalan maç tarayıcıda `cag-ve-sinir-1` adıyla saklanır. Bu ad korunma
 - `few`: kalabalık savaşta ve uzaktan bakınca efekt parçası azalır. Ekran dışındaki atışların efekti çizilmez.
 - `loop`: bir karede hesap 14 ms'yi geçerse oyun donmak yerine biraz yavaşlar.
 
+## Isınma (sürüm 22)
+
+- `loop`: 120 Hz ekranda kareler birer atlanır, saniyede 60 kare çizilir. 60 ve 90 Hz ekranlar etkilenmez.
+- Oyun dururken (menü, duraklatma, diplomasi, çağ seçimi) görüntü bir saniye sonra donar. Dururken haritayı değiştiren yeni bir iş eklenirse `dirty=true` ya da `idle_=0` yapmalı, yoksa ekranda görünmez. `G.busy`: modeller hazırlanıyor ya da kamera uçuyor, donma bekler.
+- `draw3`: kamera dururken yazılar ve bayraklar iki karede bir çizilir. `G.eye` kamera kıpırdadıkça artar.
+- Uzaktan bakınca ve hava aracı yokken gölgeler iki yerine altı karede bir yenilenir.
+- Ekranın kendi kenar yumuşatması (`aa`) yalnız düşük kalitede açıktır, iyi kalitede bu işi `post` yapar. Maç içinde kalite 2'ye düşerse `post` açık kalır, oyun yeniden açılınca kapanır.
+
 ## Bilinen sınırlar
 
 - 3B sürümün iPhone 11 üzerindeki akıcılığı henüz gerçek telefonda ölçülmedi.
+- Sürüm 22'nin ısınmaya etkisi gerçek cihazda ölçülmedi, yalnız yapılan çizim işi sayıldı.
 - Çok oyunculu mod yok, rakipler bilgisayar.
 - Denge yalnızca bilgisayarın kendisiyle oynadığı maçlarla ayarlandı.
 - Sesler ölçülerek denendi (düzey, patlama, aynı anda çalan ses sayısı), gerçek iPad'de kulakla denenmedi.
